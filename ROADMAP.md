@@ -2,25 +2,25 @@
 
 ## Milestone 0 — Foundations
 - [x] Define the monorepo and shared core architecture.
-- [ ] Extract a versioned registry from a tagged OUDS release.
-- [ ] Add a rule engine, CLI, configuration and tests.
+- [x] Generate the initial 4.0.0 registry from the tagged OUDS release.
+- [x] Implement the initial rule engine, CLI, configuration and test sources.
 - [ ] Run clean builds on supported Swift toolchains.
 
 ## Milestone 1 — Project analysis
 - [ ] Validate rules with the design-system team and representative applications.
-- [ ] Add SwiftPM command and per-target build-tool plugins.
-- [ ] Add stable machine-readable reports for CI.
+- [x] Draft SwiftPM command and per-target build-tool plugins (execution validation pending).
+- [x] Define a versioned JSON report format and CI smoke checks.
 - [ ] Design a baseline/suppression strategy for incremental adoption.
 
 ## Milestone 2 — Developer experience
-- [ ] Select review candidates in the active Xcode editor.
+- [x] Implement an editor command selecting potential findings (Xcode validation pending).
 - [ ] Explore context-aware, explicitly confirmed corrections.
 - [ ] Add project/version configuration shared with the companion application.
 - [ ] Test the Xcode extension on physical macOS/Xcode installations.
 
 ## Milestone 3 — Inspector
-- [ ] Scan a project selected by the user.
-- [ ] Filter findings and export reports.
+- [x] Implement a project picker and scan workflow (macOS validation pending).
+- [x] Implement report filters and JSON export (macOS validation pending).
 - [ ] Establish validated adoption metrics before showing any compliance score.
 - [ ] Sign, notarize and package the app with its embedded extension.
 

@@ -10,7 +10,19 @@ The goal is to help developers discover and adopt OUDS without sending applicati
 
 This is an early development project, not an official Orange release. Diagnostics are syntactic review candidates, not a certification of design-system compliance. Native SwiftUI views and numeric values can be legitimate.
 
-See [architecture](Documentation/Architecture.md), [rule reference](Documentation/Rules.md), [registry](Documentation/Registry.md) and [roadmap](ROADMAP.md).
+## Quick start (after a successful Swift build)
+
+```sh
+swift test
+swift run ouds-lint scan /path/to/your/project --format json
+swift run ouds-lint scan /path/to/your/project --strict
+```
+
+The initial registry is generated from OUDS iOS 4.0.0. API candidates are
+omitted if the exact project version is unknown or incompatible. Rules and
+configuration are shared between the CLI and Inspector.
+
+See [usage](Documentation/Usage.md), [macOS development](Documentation/macOS.md), [architecture](Documentation/Architecture.md), [rule reference](Documentation/Rules.md), [registry](Documentation/Registry.md) and [roadmap](ROADMAP.md).
 
 ## Development requirements
 
@@ -22,4 +34,8 @@ Source code and reports remain local unless you explicitly export them.
 
 ## Status
 
-Work in progress. Validate the package and Apple-specific targets in CI before distribution. The upstream OUDS library is not a runtime dependency of the analyzer.
+Initial implementation, pending Swift and Xcode build validation. The Python
+registry generator tests and deterministic registry reproduction have been
+checked. The upstream OUDS library is not a runtime dependency of the analyzer.
+No automatic fixes, scoring model, release artifacts, or project license have
+been established yet.
