@@ -1,0 +1,75 @@
+name: OUDSInspector
+options:
+  deploymentTarget:
+    macOS: "13.0"
+packages:
+  DevTools:
+    path: ..
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  OUDSInspector:
+    type: application
+    platform: macOS
+    sources:
+      - path: Inspector
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.ouds.devtools.inspector
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+    entitlements:
+      path: Inspector/Inspector.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-write: true
+    dependencies:
+      - package: DevTools
+        product: OUDSDevToolsCore
+      - target: OUDSEditorExtension
+        embed: true
+        link: false
+  OUDSEditorExtension:
+    type: xcode-extension
+    platform: macOS
+    sources:
+      - path: EditorExtension
+    info:
+      path: EditorExtension/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.dt.Xcode.extension.source-editor
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SourceEditorExtension
+          NSExtensionAttributes:
+            XCSourceEditorCommandDefinitions:
+              - XCSourceEditorCommandClassName: $(PRODUCT_MODULE_NAME).SelectFindingsCommand
+                XCSourceEditorCommandIdentifier: org.ouds.devtools.select-findings
+                XCSourceEditorCommandName: Select OUDS Review Findings
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.ouds.devtools.inspector.editor
+        CODE_SIGN_STYLE: Automatic
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    entitlements:
+      path: EditorExtension/EditorExtension.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+    dependencies:
+      - package: DevTools
+        product: OUDSDevToolsCore
+      - sdk: XcodeKit.framework
+schemes:
+  OUDSInspector:
+    build:
+      targets:
+        OUDSInspector: all
+    run:
+      config: Debug
+  OUDSEditorExtension:
+    build:
+      targets:
+        OUDSEditorExtension: all
