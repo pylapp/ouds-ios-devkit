@@ -1,0 +1,70 @@
+name: DevTools Quality
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      FASTLANE_SKIP_UPDATE_CHECK: "1"
+      FASTLANE_OPT_OUT_USAGE: "1"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - name: Install quality tools
+        run: brew bundle --file Brewfile
+      - name: Validate Fastfile syntax
+        run: ruby -c fastlane/Fastfile
+      - name: Toolchain versions
+        run: |
+          swift --version
+          bundle exec fastlane --version
+          swiftlint version
+          swiftformat --version
+          periphery version
+          syft version
+          grype version
+      - name: Test using Fastlane
+        run: bundle exec fastlane test_unit jobs:2
+      - name: SwiftLint
+        if: always()
+        run: bundle exec fastlane lint
+      - name: SwiftFormat (read-only)
+        if: always()
+        run: bundle exec fastlane check_format
+      - name: Periphery (advisory findings)
+        if: always()
+        run: bundle exec fastlane check_dead_code
+      - name: Generate SPDX SBOM
+        if: always()
+        run: bundle exec fastlane update_sbom
+      - name: Scan SBOM for high or critical vulnerabilities
+        if: always() && hashFiles('SBOM.json') != ''
+        run: bundle exec fastlane check_vulnerabilities fail_on:high
+      - name: Upload software composition analysis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: devtools-sbom
+          path: |
+            SBOM.json
+            SBOM-vulnerabilities.json
+            Gemfile.lock
+            Package.resolved
+          if-no-files-found: warn
+          retention-days: 14
