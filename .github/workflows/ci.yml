@@ -38,6 +38,25 @@ jobs:
           status=$?
           set -e
           test "$status" -eq 1
+      - name: Validate command plugin in consuming package
+        shell: bash
+        run: |
+          set -o pipefail
+          swift package --package-path Tests/Fixtures/PluginProject --jobs 2 plugin ouds-lint 2>&1 | tee .build/plugin-command.log
+          grep -F '[native_button]' .build/plugin-command.log
+          grep -F '[hardcoded_spacing]' .build/plugin-command.log
+          grep -F '[hardcoded_color]' .build/plugin-command.log
+          set +e
+          swift package --package-path Tests/Fixtures/PluginProject --jobs 2 plugin ouds-lint --strict
+          status=$?
+          set -e
+          test "$status" -ne 0
+      - name: Validate build-tool plugin in consuming package
+        shell: bash
+        run: |
+          set -o pipefail
+          swift build --package-path Tests/Fixtures/PluginProject --jobs 2 2>&1 | tee .build/plugin-build.log
+          test -n "$(find Tests/Fixtures/PluginProject/.build -name ouds-lint.stamp -type f -print -quit)"
   macos:
     runs-on: macos-15
     steps:
