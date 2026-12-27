@@ -1,0 +1,9 @@
+# Software: ouds-ios-devtools
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Copyright (c) Pierre-Yves Lapersonne
+# ✿✿✿✿ ʕ •ᴥ•ʔ/ ︻デ═一
+
+# Public package APIs may be used outside this repository. XcodeKit loads
+# extension commands through Objective-C runtime metadata.
+retain_public: true
+retain_objc_accessible: true

@@ -1,0 +1,66 @@
+# Quality and software composition analysis
+
+The repository provides an independent Fastlane setup inspired by the established
+[OUDS iOS Fastfile](https://github.com/Orange-OpenSource/ouds-ios/blob/develop/fastlane/Fastfile).
+It runs checks on **this repository's own source and dependencies**, not on the
+application projects developers analyze with OUDS Lint.
+
+## Setup
+
+On a Mac with Xcode, Ruby 3.3 or later, Bundler, Homebrew, Swift 6.0 or later and
+Python 3:
+
+```sh
+brew bundle --file Brewfile
+bundle install
+bundle exec fastlane lanes
+```
+
+The Fastlane gem is pinned; Homebrew installs the current compatible tool
+versions. CI logs the effective versions and publishes the resolved SwiftPM and
+Ruby dependency files with the SBOM.
+
+## Lanes
+
+Run lanes from the repository root:
+
+| Command | Behavior |
+| --- | --- |
+| `bundle exec fastlane build` | Build the Swift package and CLI. |
+| `bundle exec fastlane test_unit jobs:2` | Swift unit tests, generator tests and source headers. |
+| `bundle exec fastlane lint` | Strict SwiftLint; fails on reported violations. |
+| `bundle exec fastlane format` | Apply the SwiftFormat baseline to Swift sources. |
+| `bundle exec fastlane check_format` | Read-only formatting and header check; fails on differences. |
+| `bundle exec fastlane check_dead_code` | Periphery scan of SwiftPM targets; advisory findings. |
+| `bundle exec fastlane check_dead_code_app` | Generate the Xcode project and scan the Inspector and embedded extension (macOS). |
+| `bundle exec fastlane update_sbom` | Resolve Swift dependencies and generate `SBOM.json` in SPDX JSON format with Syft. |
+| `bundle exec fastlane check_vulnerabilities fail_on:high` | Run Grype against the SBOM and write `SBOM-vulnerabilities.json`. |
+| `bundle exec fastlane quality` | Run the non-source-mutating quality checks in sequence, including software composition analysis. |
+
+SwiftLint starts with a conservative set of correctness and hygiene rules.
+SwiftFormat starts with explicitly selected formatting-only rules; it preserves
+the required SPDX/copyright header and the special SwiftPM tools-version line.
+These initial policies can be tightened as the project matures.
+
+Periphery retains public API and Objective-C-accessible declarations because
+external consumers and runtime-loaded XcodeKit classes may not be visible to a
+static analysis. Findings are advisory; do not remove code automatically. Tool
+execution failures still fail the lane. The package scan is used in CI; the
+app-specific scan is available locally and requires Xcode.
+
+## SBOM
+
+Syft catalogs the resolved Swift package dependencies and the repository's Ruby
+tooling dependencies when the Bundler lockfile is available. The lane skips
+build/dependency caches, fixture projects and generated reports. It verifies
+that an SPDX document containing the resolved SwiftSyntax package was generated
+before replacing the existing SBOM. The upstream OUDS registry is source-derived
+metadata rather than an application dependency.
+
+Grype uses its vulnerability database and returns a failing status when findings
+meet the requested severity threshold or scanning fails. The default threshold
+is `high` (configurable via `fail_on:` or `SBOM_FAIL_ON`); this is a policy choice,
+not a guarantee that lower-severity findings are harmless. Network access is
+needed for dependency resolution and vulnerability database updates, but no
+user application code is sent to these tools. Generated reports are ignored by
+Git and uploaded as CI artifacts, not pushed as volatile source changes.

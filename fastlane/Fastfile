@@ -1,0 +1,109 @@
+# Software: ouds-ios-devtools
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Copyright (c) Pierre-Yves Lapersonne
+# ✿✿✿✿ ʕ •ᴥ•ʔ/ ︻デ═一
+
+require "fileutils"
+require "json"
+require "tempfile"
+
+# Fastlane evaluates this file in its fastlane/ directory. All tools operate
+# from the repository root, even if a lane calls another lane.
+repository_root = File.expand_path("..", Dir.pwd)
+UI.user_error!("Package.swift was not found at the repository root") unless File.file?(File.join(repository_root, "Package.swift"))
+
+run_at_root = lambda do |*arguments|
+  Dir.chdir(repository_root) { sh(*arguments) }
+end
+
+swift_paths = ["Package.swift", "Sources", "Plugins", "Apps", "Tests"].freeze
+sbom_path = File.join(repository_root, "SBOM.json")
+
+desc "Build the shared Swift package and CLI."
+lane :build do |options|
+  jobs = Integer(options.fetch(:jobs, 2))
+  UI.user_error!("jobs must be positive") unless jobs.positive?
+  run_at_root.call("swift", "build", "--jobs", jobs.to_s)
+end
+
+desc "Run Swift package unit tests and the registry generator tests."
+lane :test_unit do |options|
+  jobs = Integer(options.fetch(:jobs, 2))
+  UI.user_error!("jobs must be positive") unless jobs.positive?
+  run_at_root.call("swift", "test", "--jobs", jobs.to_s)
+  run_at_root.call("python3", "-m", "unittest", "discover", "-s", "Scripts", "-p", "test_*.py")
+  run_at_root.call("python3", "Scripts/check_headers.py")
+end
+
+desc "Run SwiftLint with the project configuration in strict mode."
+lane :lint do
+  run_at_root.call("swiftlint", "lint", "--strict", "--config", ".swiftlint.yml")
+end
+
+desc "Format tracked Swift sources with SwiftFormat, preserving copyright headers."
+lane :format do
+  run_at_root.call("swiftformat", *swift_paths, "--config", ".swiftformat")
+  run_at_root.call("python3", "Scripts/check_headers.py")
+end
+
+desc "Check SwiftFormat without modifying any files."
+lane :check_format do
+  run_at_root.call("swiftformat", *swift_paths, "--config", ".swiftformat", "--lint")
+  run_at_root.call("python3", "Scripts/check_headers.py")
+end
+
+desc "Report potentially unused Swift package declarations with Periphery (advisory findings)."
+lane :check_dead_code do
+  run_at_root.call("periphery", "scan", "--relative-results", "--format", "xcode", "--clean-build")
+end
+
+desc "Report potentially unused Inspector and Xcode extension declarations (macOS, XcodeGen)."
+lane :check_dead_code_app do
+  run_at_root.call("xcodegen", "generate", "--spec", "Apps/project.yml")
+  run_at_root.call("periphery", "scan", "--project", "Apps/OUDSInspector.xcodeproj",
+                   "--schemes", "OUDSInspector", "--relative-results", "--format", "xcode",
+                   "--clean-build", "--", "CODE_SIGNING_ALLOWED=NO")
+end
+
+desc "Resolve Swift dependencies and generate the SPDX JSON software bill of materials with Syft."
+lane :update_sbom do
+  run_at_root.call("swift", "package", "resolve")
+  UI.user_error!("Package.resolved was not generated") unless File.file?(File.join(repository_root, "Package.resolved"))
+
+  # Generate to a temporary file outside the scanned tree. Preserve the previous
+  # SBOM if cataloging fails or the resulting document is not a valid inventory.
+  Tempfile.create(["ouds-devtools-sbom", ".json"]) do |temporary|
+    temporary.close
+    excludes = [
+      "./.git/**", "./.cache/**", "./.build/**", "./.swiftpm/**", "./DerivedData/**",
+      "./vendor/bundle/**", "./.bundle/**", "./Tests/Fixtures/**", "./Apps/*.xcodeproj/**",
+      "./SBOM.json", "./SBOM-vulnerabilities.json", "./ouds-ios-devtools-backup.zip"
+    ]
+    arguments = excludes.flat_map { |glob| ["--exclude", glob] }
+    run_at_root.call("syft", "dir:.", *arguments, "-o", "spdx-json=#{temporary.path}")
+    document = JSON.parse(File.read(temporary.path))
+    UI.user_error!("Syft did not produce an SPDX document") unless document["spdxVersion"].to_s.start_with?("SPDX-")
+    packages = document.fetch("packages", [])
+    UI.user_error!("The SBOM is missing the resolved swift-syntax dependency") unless packages.any? { |package| package["name"].to_s.downcase == "swift-syntax" }
+    FileUtils.cp(temporary.path, sbom_path)
+  end
+  UI.success("Generated SBOM.json")
+end
+
+desc "Scan the generated SBOM with Grype; fail at the configured vulnerability severity."
+lane :check_vulnerabilities do |options|
+  threshold = (options[:fail_on] || ENV["SBOM_FAIL_ON"] || "high").to_s.downcase
+  UI.user_error!("Invalid severity: #{threshold}") unless %w[negligible low medium high critical].include?(threshold)
+  UI.user_error!("Run update_sbom first") unless File.file?(sbom_path)
+  run_at_root.call("grype", "sbom:SBOM.json", "--fail-on", threshold, "-o", "json", "--file", "SBOM-vulnerabilities.json")
+end
+
+desc "Run the non-mutating quality gate: tests, lint, formatting check, dead code, SBOM and vulnerability scan."
+lane :quality do |options|
+  test_unit(jobs: options.fetch(:jobs, 2))
+  lint
+  check_format
+  check_dead_code
+  update_sbom
+  check_vulnerabilities(fail_on: options[:fail_on] || ENV["SBOM_FAIL_ON"] || "high")
+end

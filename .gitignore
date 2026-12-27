@@ -12,3 +12,9 @@ Apps/Inspector/Inspector.entitlements
 Apps/EditorExtension/EditorExtension.entitlements
 Apps/EditorExtension/Info.plist
 report.json
+.bundle/
+vendor/bundle/
+fastlane/report.xml
+fastlane/README.md
+SBOM.json
+SBOM-vulnerabilities.json

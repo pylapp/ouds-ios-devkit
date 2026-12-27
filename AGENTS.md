@@ -3,7 +3,7 @@
 - Communicate and write source, comments, documentation and Git commit subjects in English.
 - Use small, coherent commits. Work on the default branch when explicitly requested by the maintainer; otherwise follow the repository's contribution workflow.
 - Every AI-assisted commit must include a final trailer: `Assisted-by: <actual model> (<actual tool>)`. Do not guess or misrepresent the model/tool.
-- Every Swift and Python source must carry the following exact four-line header. For Python, use `#` instead of `//`. Keep SwiftPM's tools-version declaration and executable Python shebangs on the required first line, followed immediately by the header.
+- Every Swift, Python and Ruby source (including Fastfile, Gemfile and Brewfile) must carry the following exact four-line header. For Python and Ruby, use `#` instead of `//`. Keep SwiftPM's tools-version declaration and executable script shebangs on the required first line, followed immediately by the header.
 
   ```swift
   // Software: ouds-ios-devtools

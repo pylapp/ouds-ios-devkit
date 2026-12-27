@@ -1,0 +1,13 @@
+# Software: ouds-ios-devtools
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Copyright (c) Pierre-Yves Lapersonne
+# ✿✿✿✿ ʕ •ᴥ•ʔ/ ︻デ═一
+
+--swiftversion 6.0
+--exclude **/.build,**/.swiftpm,.cache,vendor,Apps/*.xcodeproj
+--header ignore
+
+# Explicit formatting-only rules. Avoid semantic rewrites and header changes.
+--rules consecutiveBlankLines,linebreakAtEndOfFile,linebreaks,semicolons,trailingSpace
+--linebreaks lf
+--semicolons never

@@ -24,6 +24,13 @@ configuration are shared between the CLI and Inspector.
 
 See [usage](Documentation/Usage.md), [macOS development](Documentation/macOS.md), [architecture](Documentation/Architecture.md), [rule reference](Documentation/Rules.md), [registry](Documentation/Registry.md) and [roadmap](ROADMAP.md).
 
+## Quality checks
+
+On macOS, install the development tools with `brew bundle` and `bundle install`.
+Run `bundle exec fastlane quality` for tests, SwiftLint, read-only SwiftFormat,
+Periphery, SPDX SBOM generation and vulnerability analysis. See
+[quality tooling](Documentation/Quality.md) for individual lanes.
+
 ## Development requirements
 
 - Swift 6.0 or later and access to Swift Package Manager dependencies for the core and CLI.
