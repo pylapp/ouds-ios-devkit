@@ -2,7 +2,7 @@
 
 ## CLI
 
-From the repository, build the executable:
+On macOS, from the repository, build the executable:
 
 ```sh
 swift build -c release
@@ -45,8 +45,9 @@ swift package plugin ouds-lint --strict
 ```
 
 For app-wide analysis of an Xcode project, use the CLI or Inspector instead.
-Both plugins were exercised in a consuming package on Linux with Swift 6.0
-([CI evidence](https://github.com/pylapp/ouds-ios-devtools/actions/runs/52095882964)).
+Both plugins are exercised in macOS CI using a real SwiftUI consuming package
+(targeting macOS 13) under `Tests/Fixtures/AppleProject`. See the
+[CI runs](https://github.com/pylapp/ouds-ios-devtools/actions) for validation results.
 Additional Xcode/SwiftPM toolchains, permissions and incremental invalidation
 still require testing. SwiftPM currently treats the build plugin's small
 `ouds-lint.stamp` output as a generated resource; see

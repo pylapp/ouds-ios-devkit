@@ -2,7 +2,7 @@
 
 Developer tooling for [Orange Unified Design System (OUDS) iOS](https://github.com/Orange-OpenSource/ouds-ios).
 
-The goal is to help developers discover and adopt OUDS without sending application source code to a server. Three clients share a single Swift analysis engine:
+An Apple-only toolset: all developer tools run on macOS and analyze projects targeting Apple platforms. The goal is to help developers discover and adopt OUDS without sending application source code to a server. Three clients share a single Swift analysis engine:
 
 - **OUDS Lint** — command-line analysis and Swift Package Manager integrations for projects and CI.
 - **OUDS Assist** — Xcode source-editor commands for the active Swift file.
@@ -33,8 +33,8 @@ Periphery, SPDX SBOM generation and vulnerability analysis. See
 
 ## Development requirements
 
-- Swift 6.0 or later and access to Swift Package Manager dependencies for the core and CLI.
-- Xcode 26.4 or newer (Swift 6.3 or newer) and XcodeGen for the app and source-editor extension. Their deployment target is macOS 13.
+- A Mac and access to Swift Package Manager dependencies. The analysis package and CLI require Swift 6.0 or later.
+- Xcode 26.4 or newer (Swift 6.3 or newer) and XcodeGen for the app and source-editor extension. Their deployment target is macOS 13. All GitHub Actions jobs run on macOS with Xcode 26.4.
 - The package declares the same deployment minima as OUDS iOS 4.0.0: iOS/iPadOS 15, macOS 13, visionOS 1, watchOS 11 and tvOS 16. The developer tools themselves are host-side tools; this does not imply that they ship apps for the other platforms.
 - Python 3 for regenerating the versioned registry from an upstream OUDS checkout (maintainer-only).
 
@@ -42,11 +42,10 @@ Source code and reports remain local unless you explicitly export them.
 
 ## Status
 
-The [validated CI run](https://github.com/pylapp/ouds-ios-devtools/actions/runs/52095882964)
-passed Swift unit tests on Linux and macOS, CLI JSON and strict-mode smoke tests,
-both SwiftPM plugins in a consuming package on Linux, deterministic registry
-reproduction, and an unsigned Xcode build of Inspector with its embedded
-source-editor extension. Interactive extension
+The macOS CI verifies Swift unit tests, CLI JSON and strict-mode behavior,
+both SwiftPM plugins against a consuming SwiftUI package, deterministic registry
+reproduction, software composition analysis and an unsigned Xcode build of
+Inspector with its embedded source-editor extension. Interactive extension
 activation, signed distribution and rule precision on real projects still
 require validation. See [CI](https://github.com/pylapp/ouds-ios-devtools/actions)
 for the current build state. Inspector links OUDS iOS 4.0.0 for its own UI,

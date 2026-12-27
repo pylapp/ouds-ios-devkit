@@ -5,11 +5,7 @@
 
 import Foundation
 import OUDSDevToolsCore
-#if canImport(Darwin)
 import Darwin
-#elseif canImport(Glibc)
-import Glibc
-#endif
 
 private enum OutputFormat: String { case text, json, xcode }
 

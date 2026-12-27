@@ -7,11 +7,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "OUDSPluginFixture",
+    name: "OUDSAppleFixture",
+    platforms: [.macOS(.v13)],
+    products: [.library(name: "AppleFeature", targets: ["AppleFeature"])],
     dependencies: [.package(name: "OUDSDevTools", path: "../../..")],
     targets: [
-        .executableTarget(
-            name: "Fixture",
+        .target(
+            name: "AppleFeature",
             plugins: [.plugin(name: "OUDSLintBuildTool", package: "OUDSDevTools")]
         )
     ]

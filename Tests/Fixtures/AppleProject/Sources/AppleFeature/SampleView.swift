@@ -3,16 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) Pierre-Yves Lapersonne
 // ✿✿✿✿ ʕ •ᴥ•ʔ/ ︻デ═一
 
-#if canImport(SwiftUI)
 import SwiftUI
 
-struct FixtureView: View {
+// Intentionally non-compliant SwiftUI source for the three lint smoke checks.
+struct SampleView: View {
     var body: some View {
         Button("Continue") {}
             .padding(16)
             .foregroundStyle(.red)
     }
 }
-#endif
-
-print("OUDS plugin fixture")

@@ -5,6 +5,10 @@ The repository provides an independent Fastlane setup inspired by the establishe
 It runs checks on **this repository's own source and dependencies**, not on the
 application projects developers analyze with OUDS Lint.
 
+All quality and integration checks in GitHub Actions run on macOS. The
+CLI and SwiftPM integration tests use a single SwiftUI consuming package
+that targets macOS 13.
+
 ## Setup
 
 On a Mac with Xcode 26.4 or newer (Swift 6.3 or newer for Inspector), Ruby 3.3 or

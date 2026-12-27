@@ -14,6 +14,7 @@
 
   Verify headers with `python3 Scripts/check_headers.py`.
 
+- Target Apple platforms only. Use macOS runners for every GitHub Actions job, run integration fixtures against the Apple SDK, and avoid portability shims for other operating systems.
 - Keep analyzer functionality in the shared Swift package; clients must not duplicate rules or registry logic.
 - Verify OUDS APIs against a tagged upstream release. Do not invent token names, component names, or substitutions.
 - Distinguish syntax-based findings from resolved semantic facts. Prefer review suggestions over speculative automatic fixes.

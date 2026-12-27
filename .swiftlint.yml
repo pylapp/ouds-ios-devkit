@@ -17,8 +17,8 @@ excluded:
   - .swiftpm
   - .cache
   - vendor
-  - Tests/Fixtures/PluginProject/.build
-  - Tests/Fixtures/PluginProject/.swiftpm
+  - Tests/Fixtures/AppleProject/.build
+  - Tests/Fixtures/AppleProject/.swiftpm
 
 # A deliberately conservative baseline to introduce stricter style incrementally.
 only_rules:

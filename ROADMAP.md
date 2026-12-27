@@ -4,11 +4,11 @@
 - [x] Define the monorepo and shared core architecture.
 - [x] Generate the initial 4.0.0 registry from the tagged OUDS release.
 - [x] Implement the initial rule engine, CLI, configuration and test sources.
-- [x] Run initial clean CI builds on Linux (Swift 6.0) and macOS (Xcode 16.4).
+- [x] Run initial clean CI builds on macOS and standardize all workflows on Apple runners.
 
 ## Milestone 1 — Project analysis
 - [ ] Validate rules with the design-system team and representative applications.
-- [x] Implement and exercise both SwiftPM plugins in a consuming package on Linux.
+- [x] Implement both SwiftPM plugins and provide a consuming SwiftUI package for macOS CI.
 - [ ] Validate plugin execution and incremental behavior in additional Xcode/SwiftPM toolchains; refine build bookkeeping.
 - [x] Define a versioned JSON report format and CI smoke checks.
 - [ ] Design a baseline/suppression strategy for incremental adoption.

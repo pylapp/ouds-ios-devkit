@@ -12,16 +12,16 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.4.app/Contents/Developer
+
 jobs:
   swift-package:
-    runs-on: ubuntu-latest
-    container: swift:6.0
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - name: Toolchain
-        run: swift --version
-      - name: Ensure Python for report check
-        run: command -v python3 || (apt-get update && apt-get install -y python3)
+        run: xcodebuild -version && swift --version && python3 --version
       - name: Build and test
         run: swift test --jobs 2
       - name: CLI JSON smoke test
@@ -31,10 +31,10 @@ jobs:
       - name: Validate report and strict mode
         shell: bash
         run: |
-          swift run ouds-lint scan --root Tests/Fixtures/ReviewProject --format json > report.json
+          swift run ouds-lint scan --root Tests/Fixtures/AppleProject --format json > report.json
           python3 -c 'import json; d=json.load(open("report.json")); assert d["versionStatus"]=="compatible"; assert {x["rule"] for x in d["findings"]}=={"native_button","hardcoded_spacing","hardcoded_color"}'
           set +e
-          swift run ouds-lint scan --root Tests/Fixtures/ReviewProject --strict
+          swift run ouds-lint scan --root Tests/Fixtures/AppleProject --strict
           status=$?
           set -e
           test "$status" -eq 1
@@ -42,12 +42,12 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          swift package --package-path Tests/Fixtures/PluginProject --jobs 2 plugin ouds-lint 2>&1 | tee .build/plugin-command.log
+          swift package --package-path Tests/Fixtures/AppleProject --jobs 2 plugin ouds-lint 2>&1 | tee .build/plugin-command.log
           grep -F '[native_button]' .build/plugin-command.log
           grep -F '[hardcoded_spacing]' .build/plugin-command.log
           grep -F '[hardcoded_color]' .build/plugin-command.log
           set +e
-          swift package --package-path Tests/Fixtures/PluginProject --jobs 2 plugin ouds-lint --strict
+          swift package --package-path Tests/Fixtures/AppleProject --jobs 2 plugin ouds-lint --strict
           status=$?
           set -e
           test "$status" -ne 0
@@ -55,18 +55,14 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          swift build --package-path Tests/Fixtures/PluginProject --jobs 2 2>&1 | tee .build/plugin-build.log
-          test -n "$(find Tests/Fixtures/PluginProject/.build -name ouds-lint.stamp -type f -print -quit)"
+          swift build --package-path Tests/Fixtures/AppleProject --jobs 2 2>&1 | tee .build/plugin-build.log
+          test -n "$(find Tests/Fixtures/AppleProject/.build -name ouds-lint.stamp -type f -print -quit)"
   macos:
     runs-on: macos-26
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.4.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
       - name: Toolchain
         run: xcodebuild -version && swift --version
-      - name: Swift package tests
-        run: swift test --jobs 2
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate the project
@@ -85,7 +81,7 @@ jobs:
             test "$parent" = "$child"
           done
   registry:
-    runs-on: ubuntu-latest
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - name: Verify source headers
