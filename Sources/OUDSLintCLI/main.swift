@@ -24,7 +24,10 @@ private struct Options {
 
     enum ParseError: LocalizedError {
         case message(String)
-        var errorDescription: String? { if case let .message(value) = self { return value }; return nil }
+        var errorDescription: String? {
+            if case let .message(value) = self { return value }
+            return nil
+        }
     }
 
     init(_ arguments: [String]) throws {
@@ -91,7 +94,10 @@ private func run() throws -> Int32 {
         print("OUDS \(catalog.oudsVersion) — \(catalog.components.count) components, \(catalog.tokens.count) semantic token declarations, \(catalog.themes.count) themes")
         return 0
     case "scan":
-        if args.dropFirst().contains("--help") { print(help); return 0 }
+        if args.dropFirst().contains("--help") {
+            print(help)
+            return 0
+        }
         let options = try Options(Array(args.dropFirst()))
         let inferredRoot: String? = options.inputs.count == 1 ? options.inputs.first.flatMap { path in
             var directory: ObjCBool = false

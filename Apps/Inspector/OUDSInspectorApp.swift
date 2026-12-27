@@ -54,7 +54,11 @@ private struct InspectorView: View {
             Divider()
             if scanning {
                 Spacer()
-                HStack { Spacer(); ProgressView("Analyzing Swift files…"); Spacer() }
+                HStack {
+                    Spacer()
+                    ProgressView("Analyzing Swift files…")
+                    Spacer()
+                }
                 Spacer()
             } else if let report {
                 summary(report)
