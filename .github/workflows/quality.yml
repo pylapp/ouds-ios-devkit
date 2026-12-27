@@ -40,8 +40,14 @@ jobs:
           periphery version
           syft version
           grype version
-      - name: Test using Fastlane
+      - name: Swift unit tests
         run: bundle exec fastlane test_unit jobs:2
+      - name: Registry generator unit tests
+        if: always()
+        run: bundle exec fastlane test_registry
+      - name: Verify source headers
+        if: always()
+        run: bundle exec fastlane check_headers
       - name: SwiftLint
         if: always()
         run: bundle exec fastlane lint

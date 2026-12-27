@@ -26,20 +26,22 @@ Ruby dependency files with the SBOM.
 
 ## Lanes
 
-Run lanes from the repository root:
+Run each independent lane from the repository root. There is no aggregate lane;
+GitHub Actions invokes the checks individually.
 
 | Command | Behavior |
 | --- | --- |
 | `bundle exec fastlane build` | Build the Swift package and CLI. |
-| `bundle exec fastlane test_unit jobs:2` | Swift unit tests, generator tests and source headers. |
+| `bundle exec fastlane test_unit jobs:2` | Run Swift package unit tests. |
+| `bundle exec fastlane test_registry` | Run Python registry generator unit tests. |
+| `bundle exec fastlane check_headers` | Verify the mandatory source headers. |
 | `bundle exec fastlane lint` | Strict SwiftLint; fails on reported violations. |
 | `bundle exec fastlane format` | Apply the SwiftFormat baseline to Swift sources. |
-| `bundle exec fastlane check_format` | Read-only formatting and header check; fails on differences. |
+| `bundle exec fastlane check_format` | Read-only formatting check; fails on differences. |
 | `bundle exec fastlane check_dead_code` | Periphery scan of SwiftPM targets; advisory findings. |
 | `bundle exec fastlane check_dead_code_app` | Generate the Xcode project and scan the Inspector and embedded extension (macOS). |
 | `bundle exec fastlane update_sbom` | Resolve the Swift package and the Xcode app dependencies; generate `SBOM.json` in SPDX JSON format with Syft (Xcode required). |
 | `bundle exec fastlane check_vulnerabilities fail_on:high` | Run Grype against the SBOM and write `SBOM-vulnerabilities.json`. |
-| `bundle exec fastlane quality` | Run the non-source-mutating quality checks in sequence, including software composition analysis. |
 
 SwiftLint starts with a conservative set of correctness and hygiene rules.
 SwiftFormat starts with explicitly selected formatting-only rules; it preserves

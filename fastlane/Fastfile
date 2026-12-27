@@ -26,12 +26,20 @@ lane :build do |options|
   run_at_root.call("swift", "build", "--jobs", jobs.to_s)
 end
 
-desc "Run Swift package unit tests and the registry generator tests."
+desc "Run the Swift package unit tests."
 lane :test_unit do |options|
   jobs = Integer(options.fetch(:jobs, 2))
   UI.user_error!("jobs must be positive") unless jobs.positive?
   run_at_root.call("swift", "test", "--jobs", jobs.to_s)
+end
+
+desc "Run the registry generator unit tests."
+lane :test_registry do
   run_at_root.call("python3", "-m", "unittest", "discover", "-s", "Scripts", "-p", "test_*.py")
+end
+
+desc "Verify the required source headers."
+lane :check_headers do
   run_at_root.call("python3", "Scripts/check_headers.py")
 end
 
@@ -43,13 +51,11 @@ end
 desc "Format tracked Swift sources with SwiftFormat, preserving copyright headers."
 lane :format do
   run_at_root.call("swiftformat", *swift_paths, "--config", ".swiftformat")
-  run_at_root.call("python3", "Scripts/check_headers.py")
 end
 
 desc "Check SwiftFormat without modifying any files."
 lane :check_format do
   run_at_root.call("swiftformat", *swift_paths, "--config", ".swiftformat", "--lint")
-  run_at_root.call("python3", "Scripts/check_headers.py")
 end
 
 desc "Report potentially unused Swift package declarations with Periphery (advisory findings)."
@@ -136,14 +142,4 @@ lane :check_vulnerabilities do |options|
   UI.user_error!("Invalid severity: #{threshold}") unless %w[negligible low medium high critical].include?(threshold)
   UI.user_error!("Run update_sbom first") unless File.file?(sbom_path)
   run_at_root.call("grype", "sbom:SBOM.json", "--fail-on", threshold, "-o", "json", "--file", "SBOM-vulnerabilities.json")
-end
-
-desc "Run the non-mutating quality gate: tests, lint, formatting check, dead code, SBOM and vulnerability scan."
-lane :quality do |options|
-  test_unit(jobs: options.fetch(:jobs, 2))
-  lint
-  check_format
-  check_dead_code
-  update_sbom
-  check_vulnerabilities(fail_on: options[:fail_on] || ENV["SBOM_FAIL_ON"] || "high")
 end

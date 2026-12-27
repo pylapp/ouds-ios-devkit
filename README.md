@@ -74,9 +74,9 @@ See the [architecture](Documentation/Architecture.md), [rule reference](Document
 ## Quality checks
 
 On macOS, install the development tools with `brew bundle` and `bundle install`.
-Run `bundle exec fastlane quality` for tests, SwiftLint, read-only SwiftFormat,
-Periphery, SPDX SBOM generation and vulnerability analysis. See
-[quality tooling](Documentation/Quality.md) for individual lanes.
+Use `bundle exec fastlane lanes` to list independent commands for tests,
+SwiftLint, SwiftFormat, Periphery, SPDX SBOM generation and vulnerability
+analysis. See [quality tooling](Documentation/Quality.md).
 
 ## Development requirements
 
