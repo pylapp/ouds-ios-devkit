@@ -1,0 +1,47 @@
+# OUDS Inspector
+
+Inspector is a native macOS application for reviewing design-system adoption
+across a local Swift project. It uses the shared `OUDSDevToolsCore` analysis
+engine and the actual OUDS iOS 4.0.0 library with the Orange theme.
+
+## Build and run
+
+Use macOS with Xcode 26.4 or newer (Swift 6.3 or newer). The deployment target
+is macOS 13; the build host must support the newer Xcode.
+
+From the repository root:
+
+```sh
+brew install xcodegen
+xcodegen generate --spec Apps/project.yml
+open Apps/OUDSInspector.xcodeproj
+```
+
+Select a development team for both targets in Xcode and choose unique bundle
+identifiers if needed. Build and run the `OUDSInspector` scheme. The application
+contains the [OUDS Assist extension](../EditorExtension/README.md) as well.
+See [macOS development and distribution](../../Documentation/macOS.md).
+
+## Review a project
+
+1. Choose a local project directory with the system file picker.
+2. Review the counts of scanned files, warnings and errors, and the detected
+   OUDS version.
+3. Search findings, filter by severity or rule, and view the file, line,
+   explanation and optional API candidates.
+4. Export the report as JSON if needed.
+
+Inspector reads the same optional `.ouds-devtools.json` as
+[OUDS Lint](../../Sources/OUDSLintCLI/README.md). Code and reports remain local.
+
+## OUDS integration
+
+The root view injects `OrangeTheme` via `OUDSThemeableView`. Buttons, headings,
+text input and progress indicators use OUDS components; colors, typography,
+space, size and borders use OUDS tokens. The theme follows light and dark
+appearance. The desktop table, filter pickers, system panels and window
+and column sizing remain native to macOS.
+
+Findings are syntax-based review candidates, not a compliance score. Reports
+and directory permissions are not persisted between launches. Interactive
+visual and sandbox validation on a physical Mac is still required.

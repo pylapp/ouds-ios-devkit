@@ -19,6 +19,7 @@ targets:
     platform: macOS
     sources:
       - path: Inspector
+        excludes: [README.md]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.ouds.devtools.inspector
@@ -46,6 +47,7 @@ targets:
     platform: macOS
     sources:
       - path: EditorExtension
+        excludes: [README.md]
     info:
       path: EditorExtension/Info.plist
       properties:

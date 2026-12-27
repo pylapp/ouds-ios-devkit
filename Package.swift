@@ -27,7 +27,7 @@ let package = Package(
             ],
             resources: [.process("Resources")]
         ),
-        .executableTarget(name: "OUDSLintCLI", dependencies: ["OUDSDevToolsCore"]),
+        .executableTarget(name: "OUDSLintCLI", dependencies: ["OUDSDevToolsCore"], exclude: ["README.md"]),
         .plugin(name: "OUDSLintCommand", capability: .command(
             intent: .custom(verb: "ouds-lint", description: "Review OUDS adoption in this package"),
             permissions: []
