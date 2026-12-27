@@ -67,6 +67,6 @@ jobs:
             SBOM-vulnerabilities.json
             Gemfile.lock
             Package.resolved
-            Apps/OUDSInspector.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+            Apps/ResolvedDependencies/Package.resolved
           if-no-files-found: warn
           retention-days: 14

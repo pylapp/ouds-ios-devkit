@@ -73,11 +73,41 @@ lane :update_sbom do
   # The Apple-only OUDS UI is intentionally not a dependency of the root package.
   # Resolve the Xcode workspace separately and include its actual lockfile.
   run_at_root.call("xcodegen", "generate", "--spec", "Apps/project.yml")
+  source_packages = File.join(repository_root, ".build/Inspector/SourcePackages")
   run_at_root.call("xcodebuild", "-resolvePackageDependencies",
                    "-project", "Apps/OUDSInspector.xcodeproj", "-scheme", "OUDSInspector",
-                   "-derivedDataPath", ".build/Inspector")
-  app_resolved = "Apps/OUDSInspector.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
-  UI.user_error!("Inspector Package.resolved was not generated") unless File.file?(File.join(repository_root, app_resolved))
+                   "-derivedDataPath", ".build/Inspector",
+                   "-clonedSourcePackagesDirPath", source_packages)
+
+  # Command-line Xcode builds may resolve a graph without persisting a shared
+  # workspace lockfile. In that case export the actual SwiftPM checkout state
+  # in Package.resolved v2 format for Syft, rather than inventing package pins.
+  workspace_lock = File.join(repository_root, "Apps/OUDSInspector.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved")
+  inventory_lock = File.join(repository_root, "Apps/ResolvedDependencies/Package.resolved")
+  FileUtils.mkdir_p(File.dirname(inventory_lock))
+  if File.file?(workspace_lock)
+    FileUtils.cp(workspace_lock, inventory_lock)
+  else
+    workspace_state = File.join(source_packages, "workspace-state.json")
+    UI.user_error!("Xcode did not persist its resolved dependency graph") unless File.file?(workspace_state)
+    state = JSON.parse(File.read(workspace_state))
+    pins = state.fetch("object").fetch("dependencies").filter_map do |dependency|
+      reference = dependency.fetch("packageRef")
+      next if %w[root local].include?(reference.fetch("kind"))
+
+      checkout = dependency.fetch("state").fetch("checkoutState")
+      location = reference["location"] || reference.fetch("path")
+      {
+        "identity" => reference.fetch("identity"),
+        "kind" => "remoteSourceControl",
+        "location" => location,
+        "state" => checkout
+      }
+    end
+    File.write(inventory_lock, JSON.pretty_generate({ "pins" => pins, "version" => 2 }) + "\n")
+  end
+  app_pins = JSON.parse(File.read(inventory_lock)).fetch("pins")
+  UI.user_error!("Inspector resolution is missing OUDS iOS") unless app_pins.any? { |pin| pin["identity"] == "ouds-ios" }
 
   # Generate to a temporary file outside the scanned tree. Preserve the previous
   # SBOM if cataloging fails or the resulting document is not a valid inventory.
@@ -85,7 +115,7 @@ lane :update_sbom do
     temporary.close
     excludes = [
       "./.git/**", "./.cache/**", "./.build/**", "./.swiftpm/**", "./DerivedData/**",
-      "./vendor/bundle/**", "./.bundle/**", "./Tests/Fixtures/**",
+      "./vendor/bundle/**", "./.bundle/**", "./Tests/Fixtures/**", "./Apps/*.xcodeproj/**",
       "./SBOM.json", "./SBOM-vulnerabilities.json", "./ouds-ios-devtools-backup.zip"
     ]
     arguments = excludes.flat_map { |glob| ["--exclude", glob] }

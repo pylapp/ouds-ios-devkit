@@ -56,7 +56,10 @@ repository's Ruby tooling dependencies when the Bundler lockfile is available.
 The lane skips build/dependency caches, fixture projects and generated reports.
 It verifies that an SPDX document containing both SwiftSyntax and OUDS iOS
 was generated before replacing the existing SBOM. Both SwiftPM resolution
-files are uploaded with the SBOM in CI. The analyzer's bundled OUDS registry
+files are uploaded with the SBOM in CI. For headless Xcode builds that do not
+write a workspace lockfile, the Inspector inventory lockfile is exported from
+SwiftPM's actual resolved checkout state. It is an inventory, not a committed
+build lockfile. The analyzer's bundled OUDS registry
 remains source-derived metadata rather than a runtime dependency.
 
 Grype uses its vulnerability database and returns a failing status when findings
