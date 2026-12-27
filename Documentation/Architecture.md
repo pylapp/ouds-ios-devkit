@@ -11,6 +11,54 @@ flowchart TD
     C --> I[OUDS Inspector macOS app]
 ```
 
+## Client layers
+
+Each client follows the same dependency-inversion pattern, with five source
+directories. Its entry point composes the concrete adapters, use cases and
+router. The domain owns the repository contracts; concrete repositories
+implement them and can be replaced by test doubles.
+
+| Layer | OUDS Lint | OUDS Inspector | OUDS Assist |
+| --- | --- | --- | --- |
+| Navigation | Parses arguments into typed command routes. | Declares project/export routes and system panel navigation. | Declares the editor command route owned by Xcode. |
+| Router | Dispatches commands and returns exit codes. | Handles user navigation intents and coordinates the view model. | Dispatches the active-buffer selection command. |
+| Presentation | Renders text, JSON and Xcode diagnostic formats to a console port. | SwiftUI views with OUDS, observable view model and presentation state. | Maps editor snapshots and selections to XcodeKit. |
+| Domain | Scan, strict policy, successful completion and registry/rule use cases. | Scan/export use cases, repository contract and finding filters. | Review repository contract and deterministic line selection use case. |
+| Repository | Resolves local paths, runs shared project analysis, writes completion stamps. | Handles scoped filesystem access, background scans and report export. | Runs the shared analyzer against the editor's source snapshot. |
+
+```mermaid
+flowchart TD
+    Entry[Composition root] --> Router
+    Entry --> Adapter[Concrete repository]
+    Navigation --> Router
+    Router --> Presentation
+    Router --> Domain[Use cases and entities]
+    Presentation --> Domain
+    Domain --> Port[Domain repository protocol]
+    Adapter -. implements .-> Port
+    Adapter --> Core[Shared analyzer / filesystem repository]
+```
+
+The Inspector and Assist domains are separate SwiftPM targets
+(`OUDSInspectorDomain` and `OUDSAssistDomain`), independent of SwiftUI, AppKit,
+XcodeKit and the OUDS UI library. The CLI has the same boundaries as source
+directories within its executable target, keeping its single command-line
+product. SwiftPM unit tests inject repository and console doubles to exercise
+routing, strict exit codes, filtering, export failures and editor selections
+without running a GUI. The existing macOS integration tests exercise the real
+CLI and plugins and compile both Xcode targets.
+
+The two non-graphical clients do not invent navigation stacks or screens.
+Navigation means typed commands for Lint and the Xcode-owned editor route for
+Assist. Only Inspector navigates to system panels.
+
+The shared core is also organized into `Domain` (entities, registry model,
+syntax analyzer) and `Repository` (registry/configuration loading, project
+scanning and shared filesystem adapter). Public analyzer APIs remain
+available under `OUDSDevToolsCore`.
+
+## Shared analysis engine
+
 The registry lists discoverable API symbols, not automatic substitutions. A small,
 reviewable mapping connects native UI constructs to possible OUDS components.
 The core parses Swift source using SwiftSyntax/SwiftParser. No dependency on the

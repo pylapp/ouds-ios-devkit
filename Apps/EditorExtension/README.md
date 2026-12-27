@@ -33,3 +33,9 @@ all project files or apply automatic fixes. For project-wide analysis, use
 [OUDS Lint](../../Sources/OUDSLintCLI/README.md) or
 [Inspector](../Inspector/README.md). Interactive extension activation in Xcode
 requires validation on a Mac.
+
+## Architecture
+
+The source is organized into `Navigation`, `Router`, `Presentation`,
+`Domain` and `Repository` layers. See the [architecture guide](../../Documentation/Architecture.md#client-layers)
+for dependency boundaries and the testing strategy.

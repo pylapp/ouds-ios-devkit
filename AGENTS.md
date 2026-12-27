@@ -16,6 +16,7 @@
 
 - Target Apple platforms only. Use macOS runners for every GitHub Actions job, run integration fixtures against the Apple SDK, and avoid portability shims for other operating systems.
 - Keep analyzer functionality in the shared Swift package; clients must not duplicate rules or registry logic.
+- Preserve the Navigation, Router, Presentation, Domain and Repository client boundaries. Domain use cases depend on domain-owned repository protocols, not concrete filesystem or UI adapters. Compose dependencies at the client entry point; no fabricated navigation stacks for command-line or XcodeKit clients. Keep repository doubles and domain tests framework-independent.
 - Verify OUDS APIs against a tagged upstream release. Do not invent token names, component names, or substitutions.
 - Distinguish syntax-based findings from resolved semantic facts. Prefer review suggestions over speculative automatic fixes.
 - Never send analyzed application code to an external service. No network access at runtime.

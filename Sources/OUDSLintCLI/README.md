@@ -76,3 +76,9 @@ not match the bundled registry exactly. Findings are syntax-based review
 suggestions, not compliance certification or automatic fixes. No source code
 is uploaded or modified. See the [registry](../../Documentation/Registry.md)
 and [architecture](../../Documentation/Architecture.md).
+
+## Architecture
+
+The source is organized into `Navigation`, `Router`, `Presentation`,
+`Domain` and `Repository` layers. See the [architecture guide](../../Documentation/Architecture.md#client-layers)
+for dependency boundaries and the testing strategy.

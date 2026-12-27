@@ -94,7 +94,6 @@ public struct Configuration: Codable, Sendable {
         try values.encode(excludedDirectories, forKey: .excludedDirectories)
         try values.encodeIfPresent(oudsVersion, forKey: .oudsVersion)
     }
-
 }
 
 public enum VersionStatus: String, Codable, Sendable {

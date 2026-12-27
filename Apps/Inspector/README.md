@@ -45,3 +45,9 @@ and column sizing remain native to macOS.
 Findings are syntax-based review candidates, not a compliance score. Reports
 and directory permissions are not persisted between launches. Interactive
 visual and sandbox validation on a physical Mac is still required.
+
+## Architecture
+
+The source is organized into `Navigation`, `Router`, `Presentation`,
+`Domain` and `Repository` layers. See the [architecture guide](../../Documentation/Architecture.md#client-layers)
+for dependency boundaries and the testing strategy.
