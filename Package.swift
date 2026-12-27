@@ -8,7 +8,7 @@ import PackageDescription
 
 let package = Package(
     name: "OUDSDevTools",
-    platforms: [.macOS(.v13)],
+    platforms: [.iOS(.v15), .macOS(.v13), .visionOS(.v1), .watchOS(.v11), .tvOS(.v16)],
     products: [
         .library(name: "OUDSDevToolsCore", targets: ["OUDSDevToolsCore"]),
         .executable(name: "ouds-lint", targets: ["OUDSLintCLI"]),

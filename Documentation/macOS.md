@@ -1,8 +1,8 @@
 # Building the macOS companion
 
 The Xcode project is generated from the tracked XcodeGen specification rather than
-committing generated project files. Use macOS with Xcode supporting Swift 6.0,
-and install [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+committing generated project files. Build with Xcode 26.4 or newer (Swift 6.3
+or newer), as required by OUDS iOS 4.0.0, and install [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
 cd Apps
@@ -12,12 +12,22 @@ open OUDSInspector.xcodeproj
 
 Select your development team for both targets and choose a unique bundle identifier
 if needed. The identifiers in the spec are placeholders for development.
-Build and run the OUDSInspector scheme.
+Build and run the OUDSInspector scheme. Both targets declare macOS 13 as their
+minimum deployment version, matching the upstream package manifest. The build
+requires a Mac capable of running the newer Xcode; deployment and build-host
+requirements are different.
 
 ## Inspector
 
 Choose a project directory using the system file picker. The desktop app uses the
 shared scanner to display findings and counts, supports filters, and exports JSON.
+Inspector links the actual OUDS 4.0.0 component, Orange theme and theme-contract
+packages. The root view injects `OrangeTheme` via `OUDSThemeableView`; OUDS buttons,
+headings, text input and progress indicator are used with semantic color,
+typography, space, size and border tokens. Light/dark appearance follows the
+theme and environment. The desktop-specific table, filter pickers, system
+panels and window/column sizing remain native. The Swift analysis package and
+embedded editor extension have no OUDS UI dependency.
 It does not calculate an unsupported compliance percentage. It currently does not
 persist reports or directory permissions between launches.
 

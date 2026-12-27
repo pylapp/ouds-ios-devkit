@@ -6,18 +6,24 @@
 import AppKit
 import SwiftUI
 import OUDSDevToolsCore
+import OUDSComponents
+import OUDSThemesContract
+import OUDSThemesOrange
 
 @main
 struct OUDSInspectorApp: App {
     var body: some Scene {
         WindowGroup("OUDS Inspector") {
-            InspectorView()
-                .frame(minWidth: 850, minHeight: 540)
+            OUDSThemeableView(theme: OrangeTheme()) {
+                InspectorView()
+                    .frame(minWidth: 850, minHeight: 540)
+            }
         }
     }
 }
 
 private struct InspectorView: View {
+    @Environment(\.theme) private var theme
     @State private var folder: URL?
     @State private var report: Report?
     @State private var scanning = false
@@ -36,19 +42,19 @@ private struct InspectorView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("OUDS Inspector").font(.largeTitle.bold())
+        VStack(alignment: .leading, spacing: theme.spaces.rowGapMedium) {
+            HStack(alignment: .center, spacing: theme.spaces.columnGapSmall) {
+                VStack(alignment: .leading, spacing: theme.spaces.rowGapXsmall) {
+                    OUDSHeading(text: "OUDS Inspector", size: .large)
                     Text(folder?.lastPathComponent ?? "Review design-system adoption in a local project.")
-                        .foregroundStyle(.secondary)
+                        .bodyDefaultMedium(theme)
+                        .foregroundStyle(theme.colors.contentMuted)
                 }
                 Spacer()
-                Button("Export JSON", action: exportReport)
+                OUDSButton(text: "Export JSON", action: exportReport)
                     .disabled(report == nil || scanning)
-                Button("Choose project…", action: chooseProject)
+                OUDSButton(text: "Choose project…", appearance: .brand, action: chooseProject)
                     .keyboardShortcut("o")
-                    .buttonStyle(.borderedProminent)
                     .disabled(scanning)
             }
             Divider()
@@ -56,7 +62,7 @@ private struct InspectorView: View {
                 Spacer()
                 HStack {
                     Spacer()
-                    ProgressView("Analyzing Swift files…")
+                    OUDSCircularProgressIndicator(helperText: "Analyzing Swift files…")
                     Spacer()
                 }
                 Spacer()
@@ -72,7 +78,7 @@ private struct InspectorView: View {
                     .width(min: 140, ideal: 220)
                     TableColumn("Severity") { finding in
                         Text(finding.severity.rawValue.capitalized)
-                            .foregroundStyle(finding.severity == .error ? Color.red : Color.secondary)
+                            .foregroundStyle(finding.severity == .error ? theme.colors.contentStatusNegative : theme.colors.contentStatusWarning)
                     }
                     .width(min: 65, ideal: 85)
                     TableColumn("Rule") { finding in Text(finding.rule.rawValue) }
@@ -84,64 +90,67 @@ private struct InspectorView: View {
                     }
                     .width(min: 200, ideal: 360)
                 }
-                HStack {
+                HStack(spacing: theme.spaces.columnGapSmall) {
                     Text("\(filteredFindings.count) of \(report.findings.count) findings")
                     Spacer()
                     Text("Syntax-based review · not a compliance certification")
                 }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .bodyDefaultSmall(theme)
+                .foregroundStyle(theme.colors.contentMuted)
             } else {
                 Spacer()
-                VStack(spacing: 12) {
-                    Image(systemName: "folder.badge.magnifyingglass").font(.system(size: 44))
-                        .foregroundStyle(.secondary)
-                    Text("Choose a local project").font(.title2.bold())
+                VStack(spacing: theme.spaces.rowGapMedium) {
+                    Image(systemName: "folder.badge.magnifyingglass")
+                        .font(.system(size: theme.sizes.iconWithHeadingLargeSizeLargeTablet))
+                        .accessibilityHidden(true)
+                        .foregroundStyle(theme.colors.contentMuted)
+                    OUDSHeading(text: "Choose a local project", size: .medium, hasMarker: false)
                     Text("Inspect Swift source for potential OUDS adoption gaps.")
-                        .foregroundStyle(.secondary)
+                        .bodyDefaultMedium(theme)
+                        .foregroundStyle(theme.colors.contentMuted)
                 }
                 .frame(maxWidth: .infinity)
                 Spacer()
             }
             if let error {
-                Text(error).font(.callout).foregroundStyle(.red)
+                Text(error).bodyDefaultMedium(theme).foregroundStyle(theme.colors.contentStatusNegative)
                     .textSelection(.enabled)
             }
         }
-        .padding(24)
+        .padding(theme.spaces.insetLarge)
+        .background(theme.colors.bgPrimary)
     }
 
     private func summary(_ report: Report) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: theme.spaces.rowGapSmall) {
+            HStack(spacing: theme.spaces.columnGapSmall) {
                 metric("Swift files", value: report.filesScanned)
                 metric("Warnings", value: report.warningCount)
                 metric("Errors", value: report.errorCount)
             }
             Text("Registry: \(report.registryVersion) · Project versions: \(report.detectedOUDSVersions.isEmpty ? "Unknown" : report.detectedOUDSVersions.joined(separator: ", ")) · \(report.versionStatus.rawValue.capitalized)")
-                .font(.callout)
+                .bodyDefaultMedium(theme)
             if report.versionStatus != .compatible {
                 Text("API candidates are hidden because the project version does not match the registry exactly.")
-                    .foregroundStyle(.secondary)
-                    .font(.caption)
+                    .foregroundStyle(theme.colors.contentMuted)
+                    .bodyDefaultSmall(theme)
             }
         }
     }
 
     private func metric(_ label: String, value: Int) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.caption).foregroundStyle(.secondary)
-            Text(value.formatted()).font(.title.bold()).monospacedDigit()
+        VStack(alignment: .leading, spacing: theme.spaces.rowGapXsmall) {
+            Text(label).bodyDefaultSmall(theme).foregroundStyle(theme.colors.contentMuted)
+            Text(value.formatted()).monospacedDigit().headingLarge(theme)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+        .padding(theme.spaces.insetMedium)
+        .background(theme.colors.surfaceSecondary, in: RoundedRectangle(cornerRadius: theme.borders.radiusDefault))
     }
 
     private var filters: some View {
-        HStack {
-            TextField("Search findings", text: $query)
-                .textFieldStyle(.roundedBorder)
+        HStack(spacing: theme.spaces.columnGapSmall) {
+            OUDSTextInput(label: "Search findings", text: $query)
             Picker("Severity", selection: $severityFilter) {
                 Text("All severities").tag("all")
                 Text("Warnings").tag("warning")

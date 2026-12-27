@@ -6,7 +6,7 @@ The goal is to help developers discover and adopt OUDS without sending applicati
 
 - **OUDS Lint** — command-line analysis and Swift Package Manager integrations for projects and CI.
 - **OUDS Assist** — Xcode source-editor commands for the active Swift file.
-- **OUDS Inspector** — a macOS application for inspecting findings across a selected project.
+- **OUDS Inspector** — a macOS application for inspecting findings across a selected project, built with OUDS and the Orange theme.
 
 This is an early development project, not an official Orange release. Diagnostics are syntactic review candidates, not a certification of design-system compliance. Native SwiftUI views and numeric values can be legitimate.
 
@@ -34,7 +34,8 @@ Periphery, SPDX SBOM generation and vulnerability analysis. See
 ## Development requirements
 
 - Swift 6.0 or later and access to Swift Package Manager dependencies for the core and CLI.
-- macOS with a compatible Xcode installation and XcodeGen for the app and source-editor extension.
+- Xcode 26.4 or newer (Swift 6.3 or newer) and XcodeGen for the app and source-editor extension. Their deployment target is macOS 13.
+- The package declares the same deployment minima as OUDS iOS 4.0.0: iOS/iPadOS 15, macOS 13, visionOS 1, watchOS 11 and tvOS 16. The developer tools themselves are host-side tools; this does not imply that they ship apps for the other platforms.
 - Python 3 for regenerating the versioned registry from an upstream OUDS checkout (maintainer-only).
 
 Source code and reports remain local unless you explicitly export them.
@@ -48,7 +49,7 @@ reproduction, and an unsigned Xcode build of Inspector with its embedded
 source-editor extension. Interactive extension
 activation, signed distribution and rule precision on real projects still
 require validation. See [CI](https://github.com/pylapp/ouds-ios-devtools/actions)
-for the current build state. The upstream OUDS library is not a runtime dependency
-of the analyzer.
+for the current build state. Inspector links OUDS iOS 4.0.0 for its own UI,
+while the analyzer, CLI and editor extension remain independent of OUDS at runtime.
 No automatic fixes, scoring model, release artifacts, or project license have
 been established yet.
