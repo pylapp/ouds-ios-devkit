@@ -1,3 +1,8 @@
+// Software: ouds-ios-devtools
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: Copyright (c) Pierre-Yves Lapersonne
+// ✿✿✿✿ ʕ •ᴥ•ʔ/ ︻デ═一
+
 import Foundation
 
 /// Scans on-disk Swift files without traversing symbolic links or dependencies.

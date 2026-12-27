@@ -1,3 +1,8 @@
+# Software: ouds-ios-devtools
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Copyright (c) Pierre-Yves Lapersonne
+# ✿✿✿✿ ʕ •ᴥ•ʔ/ ︻デ═一
+
 """Small generator checks, independent of the Swift toolchain."""
 import json
 from pathlib import Path

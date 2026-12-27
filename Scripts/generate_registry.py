@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Software: ouds-ios-devtools
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Copyright (c) Pierre-Yves Lapersonne
+# ✿✿✿✿ ʕ •ᴥ•ʔ/ ︻デ═一
+
 """Extract a conservative API inventory from a checked-out OUDS iOS release.
 
 This maintainer-only tool recognizes the public declarations of the current

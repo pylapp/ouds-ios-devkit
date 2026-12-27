@@ -3,6 +3,17 @@
 - Communicate and write source, comments, documentation and Git commit subjects in English.
 - Use small, coherent commits. Work on the default branch when explicitly requested by the maintainer; otherwise follow the repository's contribution workflow.
 - Every AI-assisted commit must include a final trailer: `Assisted-by: <actual model> (<actual tool>)`. Do not guess or misrepresent the model/tool.
+- Every Swift and Python source must carry the following exact four-line header. For Python, use `#` instead of `//`. Keep SwiftPM's tools-version declaration and executable Python shebangs on the required first line, followed immediately by the header.
+
+  ```swift
+  // Software: ouds-ios-devtools
+  // SPDX-License-Identifier: MIT
+  // SPDX-FileCopyrightText: Copyright (c) Pierre-Yves Lapersonne
+  // ✿✿✿✿ ʕ •ᴥ•ʔ/ ︻デ═一
+  ```
+
+  Verify headers with `python3 Scripts/check_headers.py`.
+
 - Keep analyzer functionality in the shared Swift package; clients must not duplicate rules or registry logic.
 - Verify OUDS APIs against a tagged upstream release. Do not invent token names, component names, or substitutions.
 - Distinguish syntax-based findings from resolved semantic facts. Prefer review suggestions over speculative automatic fixes.
