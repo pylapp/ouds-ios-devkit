@@ -5,7 +5,8 @@ let package = Package(
     name: "OUDSDevTools",
     platforms: [.macOS(.v13)],
     products: [
-        .library(name: "OUDSDevToolsCore", targets: ["OUDSDevToolsCore"])
+        .library(name: "OUDSDevToolsCore", targets: ["OUDSDevToolsCore"]),
+        .executable(name: "ouds-lint", targets: ["OUDSLintCLI"])
     ],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-syntax.git", exact: "600.0.1")
@@ -19,6 +20,7 @@ let package = Package(
             ],
             resources: [.process("Resources")]
         ),
+        .executableTarget(name: "OUDSLintCLI", dependencies: ["OUDSDevToolsCore"]),
         .testTarget(name: "OUDSDevToolsCoreTests", dependencies: ["OUDSDevToolsCore"])
     ],
     swiftLanguageModes: [.v5]
