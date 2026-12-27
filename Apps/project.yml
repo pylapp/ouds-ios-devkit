@@ -19,7 +19,7 @@ targets:
     platform: macOS
     sources:
       - path: Inspector
-        excludes: [README.md]
+        excludes: [README.md, "Domain/**"]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.ouds.devtools.inspector
@@ -33,6 +33,8 @@ targets:
     dependencies:
       - package: DevTools
         product: OUDSDevToolsCore
+      - package: DevTools
+        product: OUDSInspectorDomain
       - package: OUDS
         product: OUDSComponents
       - package: OUDS
