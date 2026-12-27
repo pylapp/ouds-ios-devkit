@@ -1,0 +1,75 @@
+name: DevTools CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift-package:
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: swift --version
+      - name: Ensure Python for report check
+        run: command -v python3 || (apt-get update && apt-get install -y python3)
+      - name: Build and test
+        run: swift test --jobs 2
+      - name: CLI JSON smoke test
+        run: |
+          swift run ouds-lint --help
+        # The executable is exercised below with real Swift syntax and strict policy.
+      - name: Validate report and strict mode
+        shell: bash
+        run: |
+          swift run ouds-lint scan --root Tests/Fixtures/ReviewProject --format json > report.json
+          python3 -c 'import json; d=json.load(open("report.json")); assert d["versionStatus"]=="compatible"; assert {x["rule"] for x in d["findings"]}=={"native_button","hardcoded_spacing","hardcoded_color"}'
+          set +e
+          swift run ouds-lint scan --root Tests/Fixtures/ReviewProject --strict
+          status=$?
+          set -e
+          test "$status" -eq 1
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: xcodebuild -version && swift --version
+      - name: Swift package tests
+        run: swift test --jobs 2
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate the project
+        run: xcodegen generate --spec Apps/project.yml
+      - name: Build app and embedded extension without signing
+        run: |
+          xcodebuild -project Apps/OUDSInspector.xcodeproj -scheme OUDSInspector \
+            -configuration Debug -destination 'platform=macOS' \
+            -derivedDataPath .build/Inspector CODE_SIGNING_ALLOWED=NO build
+          test -d .build/Inspector/Build/Products/Debug/OUDSInspector.app/Contents/PlugIns/OUDSEditorExtension.appex
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out pinned upstream sources
+        uses: actions/checkout@v4
+        with:
+          repository: Orange-OpenSource/ouds-ios
+          ref: f14d9bc78b67922611e062ad3abb721f20ff174a
+          path: .cache/upstream
+          persist-credentials: false
+      - name: Test registry generator
+        run: python3 -m unittest discover -s Scripts -p "test_*.py"
+      - name: Reproduce registry
+        run: |
+          python3 Scripts/generate_registry.py .cache/upstream --version 4.0.0 --output .cache/registry.json
+          cmp .cache/registry.json Sources/OUDSDevToolsCore/Resources/registry-4.0.0.json
