@@ -10,7 +10,7 @@ The goal is to help developers discover and adopt OUDS without sending applicati
 
 This is an early development project, not an official Orange release. Diagnostics are syntactic review candidates, not a certification of design-system compliance. Native SwiftUI views and numeric values can be legitimate.
 
-## Quick start (after a successful Swift build)
+## Quick start
 
 ```sh
 swift test
@@ -34,8 +34,13 @@ Source code and reports remain local unless you explicitly export them.
 
 ## Status
 
-Initial implementation, pending Swift and Xcode build validation. The Python
-registry generator tests and deterministic registry reproduction have been
-checked. The upstream OUDS library is not a runtime dependency of the analyzer.
+The [first CI run](https://github.com/pylapp/ouds-ios-devtools/actions/runs/52095235850)
+passed the Swift unit tests on Linux and macOS, the CLI JSON and strict-mode
+smoke test, registry generation/reproduction and an unsigned Xcode build of
+Inspector with its embedded source-editor extension. Interactive extension
+activation, signed distribution and rule precision on real projects still
+require validation. See [CI](https://github.com/pylapp/ouds-ios-devtools/actions)
+for the current build state. The upstream OUDS library is not a runtime dependency
+of the analyzer.
 No automatic fixes, scoring model, release artifacts, or project license have
 been established yet.
