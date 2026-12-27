@@ -34,10 +34,11 @@ Source code and reports remain local unless you explicitly export them.
 
 ## Status
 
-The [first CI run](https://github.com/pylapp/ouds-ios-devtools/actions/runs/52095235850)
-passed the Swift unit tests on Linux and macOS, the CLI JSON and strict-mode
-smoke test, registry generation/reproduction and an unsigned Xcode build of
-Inspector with its embedded source-editor extension. Interactive extension
+The [validated CI run](https://github.com/pylapp/ouds-ios-devtools/actions/runs/52095882964)
+passed Swift unit tests on Linux and macOS, CLI JSON and strict-mode smoke tests,
+both SwiftPM plugins in a consuming package on Linux, deterministic registry
+reproduction, and an unsigned Xcode build of Inspector with its embedded
+source-editor extension. Interactive extension
 activation, signed distribution and rule precision on real projects still
 require validation. See [CI](https://github.com/pylapp/ouds-ios-devtools/actions)
 for the current build state. The upstream OUDS library is not a runtime dependency

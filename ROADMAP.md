@@ -8,7 +8,8 @@
 
 ## Milestone 1 — Project analysis
 - [ ] Validate rules with the design-system team and representative applications.
-- [x] Draft SwiftPM command and per-target build-tool plugins (execution validation pending).
+- [x] Implement and exercise both SwiftPM plugins in a consuming package on Linux.
+- [ ] Validate plugin execution and incremental behavior in additional Xcode/SwiftPM toolchains; refine build bookkeeping.
 - [x] Define a versioned JSON report format and CI smoke checks.
 - [ ] Design a baseline/suppression strategy for incremental adoption.
 

@@ -45,8 +45,13 @@ swift package plugin ouds-lint --strict
 ```
 
 For app-wide analysis of an Xcode project, use the CLI or Inspector instead.
-Build plugin execution, permissions and incremental invalidation must be
-validated on supported SwiftPM and Xcode versions.
+Both plugins were exercised in a consuming package on Linux with Swift 6.0
+([CI evidence](https://github.com/pylapp/ouds-ios-devtools/actions/runs/52095882964)).
+Additional Xcode/SwiftPM toolchains, permissions and incremental invalidation
+still require testing. SwiftPM currently treats the build plugin's small
+`ouds-lint.stamp` output as a generated resource; see
+[issue #6](https://github.com/pylapp/ouds-ios-devtools/issues/6).
+No developer-authored source files are modified.
 
 ## macOS app and Xcode extension
 
