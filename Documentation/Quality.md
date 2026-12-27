@@ -7,8 +7,8 @@ application projects developers analyze with OUDS Lint.
 
 ## Setup
 
-On a Mac with Xcode, Ruby 3.3 or later, Bundler, Homebrew, Swift 6.0 or later and
-Python 3:
+On a Mac with Xcode 26.4 or newer (Swift 6.3 or newer for Inspector), Ruby 3.3 or
+later, Bundler, Homebrew and Python 3:
 
 ```sh
 brew bundle --file Brewfile
@@ -33,7 +33,7 @@ Run lanes from the repository root:
 | `bundle exec fastlane check_format` | Read-only formatting and header check; fails on differences. |
 | `bundle exec fastlane check_dead_code` | Periphery scan of SwiftPM targets; advisory findings. |
 | `bundle exec fastlane check_dead_code_app` | Generate the Xcode project and scan the Inspector and embedded extension (macOS). |
-| `bundle exec fastlane update_sbom` | Resolve Swift dependencies and generate `SBOM.json` in SPDX JSON format with Syft. |
+| `bundle exec fastlane update_sbom` | Resolve the Swift package and the Xcode app dependencies; generate `SBOM.json` in SPDX JSON format with Syft (Xcode required). |
 | `bundle exec fastlane check_vulnerabilities fail_on:high` | Run Grype against the SBOM and write `SBOM-vulnerabilities.json`. |
 | `bundle exec fastlane quality` | Run the non-source-mutating quality checks in sequence, including software composition analysis. |
 
@@ -50,12 +50,14 @@ app-specific scan is available locally and requires Xcode.
 
 ## SBOM
 
-Syft catalogs the resolved Swift package dependencies and the repository's Ruby
-tooling dependencies when the Bundler lockfile is available. The lane skips
-build/dependency caches, fixture projects and generated reports. It verifies
-that an SPDX document containing the resolved SwiftSyntax package was generated
-before replacing the existing SBOM. The upstream OUDS registry is source-derived
-metadata rather than an application dependency.
+Syft catalogs the root Swift package dependencies, Inspector's separately
+resolved Xcode workspace dependencies (including OUDS iOS 4.0.0), and the
+repository's Ruby tooling dependencies when the Bundler lockfile is available.
+The lane skips build/dependency caches, fixture projects and generated reports.
+It verifies that an SPDX document containing both SwiftSyntax and OUDS iOS
+was generated before replacing the existing SBOM. Both SwiftPM resolution
+files are uploaded with the SBOM in CI. The analyzer's bundled OUDS registry
+remains source-derived metadata rather than a runtime dependency.
 
 Grype uses its vulnerability database and returns a failing status when findings
 meet the requested severity threshold or scanning fails. The default threshold

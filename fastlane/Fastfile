@@ -65,10 +65,19 @@ lane :check_dead_code_app do
                    "--clean-build", "--", "CODE_SIGNING_ALLOWED=NO")
 end
 
-desc "Resolve Swift dependencies and generate the SPDX JSON software bill of materials with Syft."
+desc "Resolve package and Inspector dependencies and generate the SPDX JSON software bill of materials with Syft."
 lane :update_sbom do
   run_at_root.call("swift", "package", "resolve")
   UI.user_error!("Package.resolved was not generated") unless File.file?(File.join(repository_root, "Package.resolved"))
+
+  # The Apple-only OUDS UI is intentionally not a dependency of the root package.
+  # Resolve the Xcode workspace separately and include its actual lockfile.
+  run_at_root.call("xcodegen", "generate", "--spec", "Apps/project.yml")
+  run_at_root.call("xcodebuild", "-resolvePackageDependencies",
+                   "-project", "Apps/OUDSInspector.xcodeproj", "-scheme", "OUDSInspector",
+                   "-derivedDataPath", ".build/Inspector")
+  app_resolved = "Apps/OUDSInspector.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+  UI.user_error!("Inspector Package.resolved was not generated") unless File.file?(File.join(repository_root, app_resolved))
 
   # Generate to a temporary file outside the scanned tree. Preserve the previous
   # SBOM if cataloging fails or the resulting document is not a valid inventory.
@@ -76,7 +85,7 @@ lane :update_sbom do
     temporary.close
     excludes = [
       "./.git/**", "./.cache/**", "./.build/**", "./.swiftpm/**", "./DerivedData/**",
-      "./vendor/bundle/**", "./.bundle/**", "./Tests/Fixtures/**", "./Apps/*.xcodeproj/**",
+      "./vendor/bundle/**", "./.bundle/**", "./Tests/Fixtures/**",
       "./SBOM.json", "./SBOM-vulnerabilities.json", "./ouds-ios-devtools-backup.zip"
     ]
     arguments = excludes.flat_map { |glob| ["--exclude", glob] }
@@ -85,6 +94,7 @@ lane :update_sbom do
     UI.user_error!("Syft did not produce an SPDX document") unless document["spdxVersion"].to_s.start_with?("SPDX-")
     packages = document.fetch("packages", [])
     UI.user_error!("The SBOM is missing the resolved swift-syntax dependency") unless packages.any? { |package| package["name"].to_s.downcase == "swift-syntax" }
+    UI.user_error!("The SBOM is missing the resolved ouds-ios dependency") unless packages.any? { |package| package["name"].to_s.downcase == "ouds-ios" }
     FileUtils.cp(temporary.path, sbom_path)
   end
   UI.success("Generated SBOM.json")
