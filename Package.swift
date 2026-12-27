@@ -12,6 +12,7 @@ let package = Package(
     products: [
         .library(name: "OUDSDevToolsCore", targets: ["OUDSDevToolsCore"]),
         .library(name: "OUDSInspectorDomain", targets: ["OUDSInspectorDomain"]),
+        .library(name: "OUDSAssistDomain", targets: ["OUDSAssistDomain"]),
         .executable(name: "ouds-lint", targets: ["OUDSLintCLI"]),
         .plugin(name: "OUDSLintCommand", targets: ["OUDSLintCommand"]),
         .plugin(name: "OUDSLintBuildTool", targets: ["OUDSLintBuildTool"])
@@ -29,6 +30,7 @@ let package = Package(
             resources: [.process("Resources")]
         ),
         .target(name: "OUDSInspectorDomain", dependencies: ["OUDSDevToolsCore"], path: "Apps/Inspector/Domain"),
+        .target(name: "OUDSAssistDomain", dependencies: ["OUDSDevToolsCore"], path: "Apps/EditorExtension/Domain"),
         .executableTarget(name: "OUDSLintCLI", dependencies: ["OUDSDevToolsCore"], exclude: ["README.md"]),
         .plugin(name: "OUDSLintCommand", capability: .command(
             intent: .custom(verb: "ouds-lint", description: "Review OUDS adoption in this package"),
@@ -37,7 +39,8 @@ let package = Package(
         .plugin(name: "OUDSLintBuildTool", capability: .buildTool(), dependencies: ["OUDSLintCLI"]),
         .testTarget(name: "OUDSDevToolsCoreTests", dependencies: ["OUDSDevToolsCore"]),
         .testTarget(name: "OUDSLintCLITests", dependencies: ["OUDSLintCLI", "OUDSDevToolsCore"]),
-        .testTarget(name: "OUDSInspectorDomainTests", dependencies: ["OUDSInspectorDomain", "OUDSDevToolsCore"])
+        .testTarget(name: "OUDSInspectorDomainTests", dependencies: ["OUDSInspectorDomain", "OUDSDevToolsCore"]),
+        .testTarget(name: "OUDSAssistDomainTests", dependencies: ["OUDSAssistDomain", "OUDSDevToolsCore"])
     ],
     swiftLanguageModes: [.v5]
 )

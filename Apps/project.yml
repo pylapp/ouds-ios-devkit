@@ -49,7 +49,7 @@ targets:
     platform: macOS
     sources:
       - path: EditorExtension
-        excludes: [README.md]
+        excludes: [README.md, "Domain/**"]
     info:
       path: EditorExtension/Info.plist
       properties:
@@ -76,6 +76,8 @@ targets:
     dependencies:
       - package: DevTools
         product: OUDSDevToolsCore
+      - package: DevTools
+        product: OUDSAssistDomain
       - sdk: XcodeKit.framework
 schemes:
   OUDSInspector:
