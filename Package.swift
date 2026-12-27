@@ -33,7 +33,8 @@ let package = Package(
             permissions: []
         ), dependencies: ["OUDSLintCLI"]),
         .plugin(name: "OUDSLintBuildTool", capability: .buildTool(), dependencies: ["OUDSLintCLI"]),
-        .testTarget(name: "OUDSDevToolsCoreTests", dependencies: ["OUDSDevToolsCore"])
+        .testTarget(name: "OUDSDevToolsCoreTests", dependencies: ["OUDSDevToolsCore"]),
+        .testTarget(name: "OUDSLintCLITests", dependencies: ["OUDSLintCLI", "OUDSDevToolsCore"])
     ],
     swiftLanguageModes: [.v5]
 )

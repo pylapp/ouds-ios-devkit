@@ -35,6 +35,16 @@ public struct Finding: Codable, Sendable, Identifiable, Equatable {
     /// Advisory API names, not replacement code.
     public let candidates: [String]
 
+    public init(rule: Rule, severity: Severity, path: String, line: Int, column: Int, message: String, candidates: [String]) {
+        self.rule = rule
+        self.severity = severity
+        self.path = path
+        self.line = line
+        self.column = column
+        self.message = message
+        self.candidates = candidates
+    }
+
     public var id: String { "\(path):\(line):\(column):\(rule.rawValue)" }
 }
 
@@ -85,15 +95,6 @@ public struct Configuration: Codable, Sendable {
         try values.encodeIfPresent(oudsVersion, forKey: .oudsVersion)
     }
 
-    public static func load(from url: URL) throws -> Self {
-        try JSONDecoder().decode(Self.self, from: Data(contentsOf: url))
-    }
-
-    public static func loadIfPresent(in root: URL) throws -> Self {
-        let url = root.appendingPathComponent(filename)
-        guard FileManager.default.fileExists(atPath: url.path) else { return Self() }
-        return try load(from: url)
-    }
 }
 
 public enum VersionStatus: String, Codable, Sendable {
@@ -107,6 +108,16 @@ public struct Report: Codable, Sendable {
     public let versionStatus: VersionStatus
     public let filesScanned: Int
     public let findings: [Finding]
+
+    public init(schemaVersion: Int, registryVersion: String, detectedOUDSVersions: [String], versionStatus: VersionStatus,
+                filesScanned: Int, findings: [Finding]) {
+        self.schemaVersion = schemaVersion
+        self.registryVersion = registryVersion
+        self.detectedOUDSVersions = detectedOUDSVersions
+        self.versionStatus = versionStatus
+        self.filesScanned = filesScanned
+        self.findings = findings
+    }
 
     public var warningCount: Int { findings.filter { $0.severity == .warning }.count }
     public var errorCount: Int { findings.filter { $0.severity == .error }.count }
