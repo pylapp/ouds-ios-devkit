@@ -74,7 +74,14 @@ jobs:
           xcodebuild -project Apps/OUDSInspector.xcodeproj -scheme OUDSInspector \
             -configuration Debug -destination 'platform=macOS' \
             -derivedDataPath .build/Inspector CODE_SIGNING_ALLOWED=NO build
-          test -d .build/Inspector/Build/Products/Debug/OUDSInspector.app/Contents/PlugIns/OUDSEditorExtension.appex
+          app=.build/Inspector/Build/Products/Debug/OUDSInspector.app
+          extension="$app/Contents/PlugIns/OUDSEditorExtension.appex"
+          test -d "$extension"
+          for key in CFBundleShortVersionString CFBundleVersion; do
+            parent=$(/usr/libexec/PlistBuddy -c "Print :$key" "$app/Contents/Info.plist")
+            child=$(/usr/libexec/PlistBuddy -c "Print :$key" "$extension/Contents/Info.plist")
+            test "$parent" = "$child"
+          done
   registry:
     runs-on: ubuntu-latest
     steps:
