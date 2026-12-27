@@ -1,0 +1,14 @@
+.build/
+.swiftpm/
+DerivedData/
+.cache/
+__pycache__/
+*.pyc
+.DS_Store
+xcuserdata/
+*.xcuserstate
+Apps/*.xcodeproj/
+Apps/Inspector/Inspector.entitlements
+Apps/EditorExtension/EditorExtension.entitlements
+Apps/EditorExtension/Info.plist
+report.json
