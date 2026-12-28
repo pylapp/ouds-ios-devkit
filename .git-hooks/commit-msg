@@ -1,0 +1,92 @@
+#!/bin/bash
+# Software: ouds-ios-devtools
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Copyright (c) Pierre-Yves Lapersonne
+# ✿✿✿✿ ʕ •ᴥ•ʔ/ ︻デ═一
+
+set -euo pipefail
+export LC_ALL=C
+
+# Conventional Commits 1.0.0: https://www.conventionalcommits.org/en/v1.0.0/
+# Scopes are optional lowercase ASCII identifiers, not emoji-based categories.
+subject_pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9][a-z0-9._/-]*\))?!?: [^[:space:]].*$'
+identity_pattern='^[^<>[:space:]][^<>]*[[:space:]]<[^<>@[:space:]]+@[^<>@[:space:]]+\.[^<>@[:space:]]+>$'
+trailer_pattern='^([A-Za-z][A-Za-z-]+):(.*)$'
+known_trailers=(Acked-by Assisted-by Co-authored-by Reported-by Reviewed-by Signed-off-by Suggested-by Tested-by)
+
+if [[ $# -ne 1 || ! -f "$1" ]]; then
+    echo "Usage: commit-msg <commit-message-file>" >&2
+    exit 1
+fi
+
+# Match the message Git will commit, ignoring template comments and blank lines.
+message=$(git stripspace --strip-comments < "$1")
+subject=${message%%$'\n'*}
+
+if ! [[ "$subject" =~ $subject_pattern ]]; then
+    echo "Invalid Conventional Commit subject: $subject" >&2
+    echo "Expected: type(optional-scope)!: description (scope and ! are optional)." >&2
+    echo "Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert." >&2
+    echo "Examples: feat(lint): add a review rule; fix!: remove an obsolete API" >&2
+    exit 1
+fi
+
+errors=0
+line_number=0
+while IFS= read -r line || [[ -n "$line" ]]; do
+    line_number=$((line_number + 1))
+    [[ "$line_number" -eq 1 ]] && continue
+    [[ "$line" =~ $trailer_pattern ]] || continue
+
+    token=${BASH_REMATCH[1]}
+    content=${BASH_REMATCH[2]}
+    lowercase=$(printf '%s' "$token" | tr '[:upper:]' '[:lower:]')
+    canonical=""
+
+    for trailer in "${known_trailers[@]}"; do
+        if [[ "$lowercase" == "$(printf '%s' "$trailer" | tr '[:upper:]' '[:lower:]')" ]]; then
+            canonical=$trailer
+            break
+        fi
+    done
+
+    if [[ -z "$canonical" ]]; then
+        # Reject likely misspelled identity trailers; other Conventional Commit
+        # footers, such as Refs or BREAKING-CHANGE, are not identity trailers.
+        if [[ "$lowercase" == *-by ]]; then
+            echo "Unknown identity trailer on line $line_number: $token" >&2
+            errors=$((errors + 1))
+        fi
+        continue
+    fi
+
+    if [[ "$token" != "$canonical" ]]; then
+        echo "Incorrect trailer casing on line $line_number; use $canonical:" >&2
+        errors=$((errors + 1))
+        continue
+    fi
+
+    if [[ "$content" != " "* ]]; then
+        echo "Missing space after $token: on line $line_number." >&2
+        errors=$((errors + 1))
+        continue
+    fi
+    content=${content# }
+
+    if [[ "$token" == "Assisted-by" ]]; then
+        # AI attribution uses the model and tool, not an email address.
+        if ! [[ "$content" =~ [^[:space:]] ]]; then
+            echo "Empty Assisted-by trailer on line $line_number." >&2
+            errors=$((errors + 1))
+        fi
+    elif ! [[ "$content" =~ $identity_pattern ]]; then
+        echo "Invalid $token trailer on line $line_number; expected Name <email@example.com>." >&2
+        errors=$((errors + 1))
+    fi
+done <<< "$message"
+
+if [[ "$errors" -ne 0 ]]; then
+    exit 1
+fi
+
+echo "Conventional Commit message validated."

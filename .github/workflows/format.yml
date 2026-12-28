@@ -37,3 +37,5 @@ jobs:
           swiftformat --version
       - name: SwiftFormat (read-only)
         run: bundle exec fastlane check_format
+      - name: Test Git hooks with SwiftFormat
+        run: bundle exec fastlane test_hooks

@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: Copyright (c) Pierre-Yves Lapersonne
 # ✿✿✿✿ ʕ •ᴥ•ʔ/ ︻デ═一
 
-"""Verify required headers in every tracked Swift, Python and Ruby source file."""
+"""Verify required headers in tracked Swift, Python, Ruby and shell sources."""
 import subprocess
 from pathlib import Path
 
@@ -18,7 +18,8 @@ HEADER = (
 def main() -> int:
     root = Path(__file__).resolve().parents[1]
     paths = subprocess.check_output(
-        ["git", "-C", str(root), "ls-files", "-z", "--", "*.swift", "*.py", "*.rb", "Gemfile", "Brewfile", "fastlane/Fastfile"]
+        ["git", "-C", str(root), "ls-files", "-z", "--", "*.swift", "*.py", "*.rb", "*.sh", "Gemfile", "Brewfile", "fastlane/Fastfile",
+         ".git-hooks/pre-commit", ".git-hooks/commit-msg"]
     ).decode("utf-8").split("\0")
     count = 0
     failures = []
@@ -34,7 +35,7 @@ def main() -> int:
                 failures.append(f"{path}: missing first-line Swift tools version")
                 continue
             offset = 1
-        elif source.suffix in {".py", ".rb"} and content and content[0].startswith("#!"):
+        elif content and content[0].startswith("#!"):
             # Executable scripts require the shebang on the first line.
             offset = 1
         if content[offset:offset + len(expected)] != expected:
@@ -44,7 +45,7 @@ def main() -> int:
         for failure in failures:
             print(failure)
         return 1
-    print(f"Verified source headers in {count} Swift, Python and Ruby files.")
+    print(f"Verified source headers in {count} Swift, Python, Ruby and shell files.")
     return 0
 
 

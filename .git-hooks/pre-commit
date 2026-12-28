@@ -1,0 +1,72 @@
+#!/bin/bash
+# Software: ouds-ios-devtools
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Copyright (c) Pierre-Yves Lapersonne
+# ✿✿✿✿ ʕ •ᴥ•ʔ/ ︻デ═一
+
+set -euo pipefail
+
+# Homebrew binaries may be absent from Xcode's or another Git client's PATH.
+export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+temporary=$(mktemp -d "${TMPDIR:-/tmp}/ouds-pre-commit.XXXXXX")
+trap 'rm -rf "$temporary"' EXIT
+
+# NUL-delimited paths also support spaces, tabs and newlines in filenames.
+git diff --cached --name-only --diff-filter=ACMRT -z -- '*.swift' > "$temporary/paths"
+[[ -s "$temporary/paths" ]] || exit 0
+
+if ! formatter=$(command -v swiftformat); then
+    echo "SwiftFormat is not installed; skipping local formatting. Run brew bundle --file Brewfile." >&2
+    exit 0
+fi
+
+echo "Formatting staged Swift sources..."
+: > "$temporary/index-updates"
+: > "$temporary/formatted-paths"
+
+while IFS= read -r -d '' path; do
+    # Read the index rather than the working tree; preserve the original file mode.
+    entry=$(git --literal-pathspecs ls-files --stage -- "$path")
+    read -r mode blob stage _ <<< "$entry"
+    [[ "$stage" == 0 ]] || continue
+    [[ "$mode" == 100644 || "$mode" == 100755 ]] || continue
+
+    original="$temporary/original/$path"
+    formatted="$temporary/formatted/$path"
+    mkdir -p "$(dirname "$original")" "$(dirname "$formatted")"
+    git cat-file blob "$blob" > "$original"
+    cp "$original" "$formatted"
+
+    "$formatter" "$formatted" --config "$root/.swiftformat"
+    if cmp -s "$original" "$formatted"; then
+        continue
+    fi
+
+    formatted_blob=$(git hash-object -w -- "$formatted")
+    printf '%s %s\t%s\0' "$mode" "$formatted_blob" "$path" >> "$temporary/index-updates"
+    printf '%s\0' "$path" >> "$temporary/formatted-paths"
+done < "$temporary/paths"
+
+if [[ -s "$temporary/index-updates" ]]; then
+    # Update the index only once, after every formatting operation has succeeded.
+    git update-index -z --index-info < "$temporary/index-updates"
+
+    while IFS= read -r -d '' path; do
+        original="$temporary/original/$path"
+        formatted="$temporary/formatted/$path"
+
+        # Update fully staged files too, but never overwrite unstaged edits.
+        working="$root/$path"
+        if [[ -f "$working" && ! -L "$working" ]] && cmp -s "$working" "$original"; then
+            cp "$formatted" "$working"
+        else
+            printf 'Formatted index only; unstaged changes preserved: %s\n' "$path"
+        fi
+    done < "$temporary/formatted-paths"
+fi
+
+echo "SwiftFormat completed."

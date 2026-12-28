@@ -37,7 +37,12 @@ end
 
 desc "Run the registry generator unit tests."
 lane :test_registry do
-  run_at_root.call("python3", "-m", "unittest", "discover", "-s", "Scripts", "-p", "test_*.py")
+  run_at_root.call("python3", "-m", "unittest", "discover", "-s", "Scripts", "-p", "test_registry.py")
+end
+
+desc "Test the repository Git hooks, including real SwiftFormat when installed."
+lane :test_hooks do
+  run_at_root.call("python3", "-m", "unittest", "discover", "-s", "Scripts", "-p", "test_git_hooks.py")
 end
 
 desc "Verify the required source headers."
