@@ -16,6 +16,10 @@ public enum Rule: String, CaseIterable, Codable, Sendable {
     case border = "hardcoded_border"
     case opacity = "hardcoded_opacity"
     case elevation = "hardcoded_elevation"
+    case size = "hardcoded_size"
+    case grid = "hardcoded_grid"
+    case effect = "hardcoded_effect"
+    case colorMode = "hardcoded_color_mode"
     case nativeButton = "native_button"
     case nativeToggle = "native_toggle"
     case nativeTextInput = "native_text_input"
@@ -29,7 +33,7 @@ public struct TokenMatch: Codable, Sendable, Equatable {
     public let name: String
     public let sourceValue: String
     public let referenceValues: [String: [String: String]]
-    /// All compared default theme/context values equal the source literal.
+    /// All fields of the compared default theme/context values equal the source literal.
     public let exact: Bool
 
     public var displayName: String {

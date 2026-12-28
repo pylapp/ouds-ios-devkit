@@ -10,7 +10,7 @@ import tempfile
 import unittest
 
 from generate_registry import inventory
-from resolve_token_values import raw_constants, resolve_theme, theme_getters, token_values
+from resolve_token_values import raw_constants, raw_inventory, resolve_theme, theme_getters, token_values
 
 
 class RegistryTests(unittest.TestCase):
@@ -92,6 +92,41 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(resolved["colors.brand"], {"light": "#FF7900FF", "dark": "#FF7900FF"})
         self.assertNotIn("colors.bad", resolved)
         self.assertNotIn("colors.cycle", resolved)
+
+    def test_raw_inventory_and_composite_values(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base = root / "DimensionRawTokens+Values.swift"
+            base.write_text("extension DimensionRawTokens {\n"
+                            "    public static let base: Double = 4\n"
+                            "    public static let _100: DimensionRawToken = base * 2\n"
+                            "}\n", encoding="utf-8")
+            grid = root / "GridRawTokens+Values.swift"
+            grid.write_text("extension GridRawTokens {\n"
+                            "    public static let gap: GridRawToken = DimensionRawTokens.base * 3\n"
+                            "}\n", encoding="utf-8")
+            inventory = raw_inventory(root, [base, grid])
+            self.assertEqual(len(inventory), 3)
+            self.assertEqual(inventory[-1]["value"], "12.0")
+        getters = {
+            "elevations.xRaised": "0",
+            "elevations.yRaised": "1",
+            "elevations.blurRaised": "2",
+            "elevations.colorRaisedLight": '"#0000003D"',
+            "elevations.colorRaisedDark": '"#00000052"',
+            "elevations.raised": "MultipleElevationCompositeRawToken(light: "
+            "ElevationCompositeRawToken(x: xRaised, y: yRaised, blur: blurRaised, color: colorRaisedLight), "
+            "dark: ElevationCompositeRawToken(x: xRaised, y: yRaised, blur: blurRaised, color: colorRaisedDark))",
+            "fonts.size": "14",
+            "fonts.lineHeight": "20",
+            "fonts.weight": "400",
+            "fonts.letterSpacing": "-0.2",
+            "fonts.body": "MCT(CT(size: size, lineHeight: lineHeight, weight: weight, letterSpacing: letterSpacing))",
+        }
+        result = resolve_theme(getters, {})
+        self.assertEqual(result["elevations.raised"]["light"], {
+            "x": "0.0", "y": "1.0", "blur": "2.0", "color": "#0000003D"})
+        self.assertEqual(result["fonts.body"]["default"]["letterSpacing"], "-0.2")
 
     def test_rejects_missing_contract(self):
         with tempfile.TemporaryDirectory() as directory:

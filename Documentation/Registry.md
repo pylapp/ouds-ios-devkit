@@ -22,7 +22,11 @@ composite token names with at least one resolved reference-theme value.
 It covers dimensions, spaces, sizes, borders, colors (including chart and
 decorative colors), fonts, opacities, elevations, effects, grids and color
 modes. Counts refer to distinct value keys, not declaration counts; a token
-can be absent or forbidden in a particular theme. Component-specific tokens
+can be absent or forbidden in a particular theme. All declared getters in the
+four reference themes resolve; 32 semantic declaration names have no usable
+value in any reference theme (forbidden colors or absent providers). Sosh
+and Wireframe do not provide the chart and decorative color getters.
+Component-specific tokens
 are outside this raw and semantic inventory.
 
 The maintainer-only Python generator resolves simple generated Swift getters

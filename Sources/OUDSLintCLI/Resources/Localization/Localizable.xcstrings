@@ -18,6 +18,23 @@
         }
       }
     },
+    "%lld raw token declarations in %lld namespaces": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld raw token declarations in %lld namespaces"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld déclarations de tokens bruts dans %lld espaces de noms"
+          }
+        }
+      }
+    },
     "Expected text, json or xcode output format": {
       "extractionState": "manual",
       "localizations": {

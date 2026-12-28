@@ -35,19 +35,36 @@
         }
       }
     },
-    "Review a fixed font size; use an OUDS typography token or component.": {
+    "Review a fixed color scheme; consider the OUDS color-mode tokens.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Review a fixed font size; use an OUDS typography token or component."
+            "value": "Review a fixed color scheme; consider the OUDS color-mode tokens."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Examinez la taille de police fixe ; utilisez un token ou un composant typographique OUDS."
+            "value": "Examinez le mode clair ou sombre imposé ; envisagez les tokens de mode de couleur OUDS."
+          }
+        }
+      }
+    },
+    "Review a hard-coded blur; consider OUDS effect tokens.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review a hard-coded blur; consider OUDS effect tokens."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez le flou codé en dur ; envisagez les tokens d’effet OUDS."
           }
         }
       }
@@ -65,6 +82,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Examinez l’épaisseur de bordure ou le rayon d’arrondi codé en dur."
+          }
+        }
+      }
+    },
+    "Review a hard-coded font weight or style.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review a hard-coded font weight or style."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez la graisse ou le style de police codé en dur."
+          }
+        }
+      }
+    },
+    "Review a hard-coded font; use OUDS typography tokens or components.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review a hard-coded font; use OUDS typography tokens or components."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez la police codée en dur ; utilisez les tokens ou composants typographiques OUDS."
+          }
+        }
+      }
+    },
+    "Review a hard-coded hexadecimal color; choose an OUDS semantic color when appropriate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review a hard-coded hexadecimal color; choose an OUDS semantic color when appropriate."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez la couleur hexadécimale codée en dur ; choisissez une couleur sémantique OUDS adaptée."
           }
         }
       }
@@ -103,6 +171,23 @@
         }
       }
     },
+    "Review a hard-coded size; choose an OUDS size or dimension token by semantic intent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review a hard-coded size; choose an OUDS size or dimension token by semantic intent."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez la taille codée en dur ; choisissez un token de taille ou de dimension OUDS selon son rôle."
+          }
+        }
+      }
+    },
     "Review a numeric color initializer; choose an OUDS semantic color when appropriate.": {
       "extractionState": "manual",
       "localizations": {
@@ -137,6 +222,23 @@
         }
       }
     },
+    "Review hard-coded grid spacing; consider the OUDS grid and spacing tokens.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review hard-coded grid spacing; consider the OUDS grid and spacing tokens."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez les espacements de grille codés en dur ; envisagez les tokens de grille et d’espacement OUDS."
+          }
+        }
+      }
+    },
     "Review hard-coded spacing; use a semantic spacing token when appropriate.": {
       "extractionState": "manual",
       "localizations": {
@@ -150,6 +252,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Examinez l’espacement codé en dur ; utilisez un token d’espacement sémantique si approprié."
+          }
+        }
+      }
+    },
+    "Review hard-coded typographic spacing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review hard-coded typographic spacing."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez les espacements typographiques codés en dur."
           }
         }
       }

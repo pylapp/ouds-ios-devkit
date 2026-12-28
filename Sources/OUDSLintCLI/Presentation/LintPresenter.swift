@@ -55,6 +55,7 @@ struct LintPresenter {
     func showRegistry(_ registry: Registry) {
         line(catalog.format("OUDS %@ — %lld components, %lld semantic token declarations, %lld themes",
                             registry.oudsVersion, Int64(registry.components.count), Int64(registry.tokens.count), Int64(registry.themes.count)))
+        line(catalog.format("%lld raw token declarations in %lld namespaces", Int64(registry.rawTokens.count), Int64(registry.rawTokenTypes.count)))
     }
 
     func showReview(_ review: LintProjectReview, format: OutputFormat) throws {

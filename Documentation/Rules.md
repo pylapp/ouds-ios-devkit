@@ -1,18 +1,22 @@
-# Rules (initial review set)
+# Rules
 
-All rules are active and report only non-blocking advisory warnings. They operate on syntax in files that import SwiftUI
+All rules are active and report only non-blocking advisory warnings. They operate on syntax in files that import SwiftUI, UIKit, AppKit
 or an OUDS module. They are **not** compiler diagnostics or proof of non-compliance.
 There is no type resolution, automatic refactoring, arbitrary numeric matching,
 or accessibility certification.
 
 | ID | Examples reviewed | Consider |
 | --- | --- | --- |
-| hardcoded_spacing | `.padding(16)`, `VStack(spacing: 8)`, `Spacer(minLength: 4)` | Semantic spacing |
-| hardcoded_color | `.foregroundStyle(.red)`, `Color(red: 1, green: 0, blue: 0)` | Semantic color |
-| hardcoded_typography | `.font(.system(size: 24))` | Typography tokens or components |
-| hardcoded_border | `.cornerRadius(8)`, `.border(.black, width: 2)` | Border tokens |
+| hardcoded_spacing | `.padding(16)`, `VStack(spacing: 8)`, `EdgeInsets(top: 8, ...)` | Semantic spacing |
+| hardcoded_color | `.foregroundStyle(.red)`, `Color(red: 1, green: 0, blue: 0)`, `Color(hexadecimalCode: "#FF7900")`, `UIColor(hex: 0xFF7900)` | Semantic color |
+| hardcoded_typography | `.font(.system(size: 24, weight: .bold))`, `.font(.title)`, `.font(.custom("Helvetica Neue", size: 16))`, `.tracking(-0.2)`, `.lineSpacing(4)` | Typography tokens or components |
+| hardcoded_border | `.cornerRadius(8)`, `.border(.black, width: 2)`, `.stroke(lineWidth: 2)` | Border tokens |
 | hardcoded_opacity | `.opacity(0.5)` | Opacity tokens |
-| hardcoded_elevation | `.shadow(radius: 4)` | Elevation tokens |
+| hardcoded_elevation | `.shadow(color: .black.opacity(0.24), radius: 2, x: 0, y: 1)` | Elevation tokens |
+| hardcoded_size | `.frame(width: 64, height: 64)` | Size or dimension tokens |
+| hardcoded_grid | `Grid(horizontalSpacing: 12)`, `GridItem(.flexible(), spacing: 8)` | Grid or spacing tokens |
+| hardcoded_effect | `.blur(radius: 8)` | Effect tokens |
+| hardcoded_color_mode | `.preferredColorScheme(.dark)` | Color-mode tokens |
 | native_button | `Button(...)` | OUDSButton |
 | native_toggle | `Toggle(...)` | OUDSSwitch, OUDSSwitchItem |
 | native_text_input | `TextField`, `SecureField`, `TextEditor` | OUDSTextInput, OUDSPasswordInput, OUDSTextArea |
@@ -37,8 +41,18 @@ token is semantically correct.
 The report includes the source literal and the values used in the comparison;
 the CLI and Inspector show the matched names and values. System-dependent
 SwiftUI named colors (other than black, white and clear), unavailable values,
-unsupported color spaces, and composite shadow effects are still reviewed,
-but do not receive speculative value-ranked candidates. An explicit theme
+unsupported color spaces, asset names and ambiguous eight-digit custom hex
+conventions are not assigned invented RGBA values. Explicit six-digit RGB and
+the official OUDS `Color(hexadecimalCode:)` RGB/RGBA forms can be compared.
+Color-named bindings containing hex literals are also reviewed.
+
+Shadows compare blur and offsets, plus literal color when interpretable;
+type styles compare size and an explicit recognized font weight. Composite
+matches are approximate if any field is unknown or differs in a reference
+context. A line-spacing adjustment is not a line-height token. Generic frame
+dimensions, grid spacing with ambiguous axes, forced color schemes, inner shadows and asset/font
+names without a known semantic role receive review warnings rather than
+arbitrary substitutions. An explicit theme
 selects stock defaults, not custom providers. Assist continues to select
 findings in the active buffer without asserting project compatibility.
 
@@ -46,7 +60,8 @@ Known limits: framework names can be shadowed; computed constants, indirect
 colors, custom modifiers, and code without a discoverable UI import may be
 missed. A modifier with the same spelling on another type can be flagged.
 The scanner parses source files, including inactive conditional branches.
-Comments and string contents are not scanned as code.
+Comments and arbitrary text strings are not scanned as code; recognized
+color literals and font names are inspected in relevant syntax.
 
 ## Configuration
 
