@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 from generate_registry import inventory
+from resolve_token_values import raw_constants, resolve_theme, theme_getters, token_values
 
 
 class RegistryTests(unittest.TestCase):
@@ -38,6 +39,59 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual(catalog["tokens"][0]["name"], "fixedMedium")
             self.assertEqual(catalog["tokens"][0]["category"], "spaces")
             self.assertEqual(json.loads(json.dumps(catalog)), catalog)
+
+    def test_resolves_actual_getters_and_variants_not_comments(self):
+        with tempfile.TemporaryDirectory() as directory:
+            core = Path(directory)
+            def write(path, text):
+                target = core / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(text, encoding="utf-8")
+                return target
+            raw_path = write("Tokens/RawTokens/Sources/Values/DimensionRawTokens+Values.swift",
+                             "extension DimensionRawTokens {\n"
+                             "    public static let base: Double = 4\n"
+                             "    public static let _100: DimensionRawToken = base * 2 // wrong: 99\n"
+                             "    public static let _200: DimensionRawToken = 16\n"
+                             "    public static let unsupported: DimensionRawToken = 4 / 2\n"
+                             "}\n")
+            prefix = "Themes/Orange/Sources/Values/SemanticTokens"
+            write(f"{prefix}/OrangeTheme+DimensionSemanticTokens.swift",
+                  "@objc public final var _small: DimensionSemanticToken { DimensionRawTokens._100 }\n")
+            write(f"{prefix}/OrangeTheme+SpaceSemanticTokens.swift",
+                  "@objc open var fixedSmall: SpaceSemanticToken { dimensions._small }\n"
+                  "@objc open var scaledSmallMobile: SpaceSemanticToken { fixedSmall }\n"
+                  "@objc open var scaledSmallTablet: SpaceSemanticToken { DimensionRawTokens._200 }\n"
+                  "@objc open var incorrect: SpaceSemanticToken { DimensionRawTokens.unsupported }\n")
+            write(f"{prefix}/OrangeTheme+SpaceMultipleSemanticTokens.swift",
+                  "@objc open var scaledSmall: MultipleSpaceSemanticToken { "
+                  "MultipleSpaceSemanticToken(compact: scaledSmallMobile, regular: scaledSmallTablet) }\n")
+            raw = raw_constants([raw_path])
+            getters = theme_getters(core / prefix, "Orange")
+            resolved = resolve_theme(getters, raw)
+            self.assertEqual(resolved["spaces.fixedSmall"], {"default": 8})
+            self.assertEqual(resolved["spaces.scaledSmall"], {"compact": 8, "regular": 16})
+            self.assertNotIn("spaces.incorrect", resolved)
+            catalog = token_values(core, [{"category": "spaces", "name": "scaledSmall",
+                                           "type": "MultipleSpaceSemanticToken"}],
+                                   ["OrangeTheme", "WhiteLabelTheme"])
+            self.assertEqual(catalog["referenceThemes"], ["OrangeTheme"])
+            self.assertEqual(catalog["numeric"]["spaces.scaledSmall"]["OrangeTheme"],
+                             {"compact": 8, "regular": 16})
+
+    def test_color_pairs_and_unresolved_references(self):
+        getters = {
+            "colors.brandLight": "BrandColorRawTokens.light",
+            "colors.brandDark": "BrandColorRawTokens.dark",
+            "colors.brand": "MultipleColorSemanticToken(light: brandLight, dark: brandDark)",
+            "colors.bad": "MultipleColorSemanticToken(light: brandLight, dark: missing)",
+            "colors.cycle": "cycle",
+        }
+        raw = {"BrandColorRawTokens.light": "#FF7900FF", "BrandColorRawTokens.dark": "#FF7900FF"}
+        resolved = resolve_theme(getters, raw)
+        self.assertEqual(resolved["colors.brand"], {"light": "#FF7900FF", "dark": "#FF7900FF"})
+        self.assertNotIn("colors.bad", resolved)
+        self.assertNotIn("colors.cycle", resolved)
 
     def test_rejects_missing_contract(self):
         with tempfile.TemporaryDirectory() as directory:

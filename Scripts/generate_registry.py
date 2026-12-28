@@ -7,14 +7,16 @@
 """Extract a conservative API inventory from a checked-out OUDS iOS release.
 
 This maintainer-only tool recognizes the public declarations of the current
-upstream source layout. It deliberately does not infer numeric substitutions,
-evaluate Swift expressions, or claim to be a complete compiler symbol graph.
+upstream source layout and resolves supported generated scalar/color getters.
+It does not evaluate arbitrary Swift or claim to be a complete compiler symbol graph.
 """
 import argparse
 import json
 from pathlib import Path
 import re
 import subprocess
+
+from resolve_token_values import token_values
 
 ROOT = Path("OUDS/Core")
 CATEGORIES = {
@@ -67,11 +69,12 @@ def inventory(root: Path, version: str, commit: str) -> dict:
                            "protocolName": protocol[1], "sourcePath": path.relative_to(root).as_posix()}
     if not all((components, themes, raw_types, tokens)):
         raise ValueError("Empty inventory; check upstream source layout before publishing")
-    return {"schemaVersion": 1, "oudsVersion": version, "sourceCommit": commit,
+    return {"schemaVersion": 2, "oudsVersion": version, "sourceCommit": commit,
             "components": [components[k] for k in sorted(components)],
             "themes": [themes[k] for k in sorted(themes)],
             "rawTokenTypes": sorted(raw_types),
-            "tokens": [tokens[k] for k in sorted(tokens)]}
+            "tokens": [tokens[k] for k in sorted(tokens)],
+            "tokenValues": token_values(core, list(tokens.values()), list(themes))}
 
 
 def main():

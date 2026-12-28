@@ -7,11 +7,19 @@ theme contract, semantic token protocol properties, and core raw-token enum
 names. Upstream OUDS iOS is copyright Orange SA and distributed under the MIT
 license ([upstream license](https://github.com/Orange-OpenSource/ouds-ios/blob/4.0.0/LICENSE)).
 
-The registry stores names, categories, types and source paths, not upstream
-implementation code. It currently does **not** extract actual theme values,
-component initializers, availability, deprecations, every public symbol, or
-component-specific tokens. The generator is intentionally conservative and
-layout-dependent: inspect changes in the generated inventory when upgrading.
+The registry stores names, categories, types, source paths and **resolved
+default token values** for Orange, Orange Compact, Sosh and Wireframe.
+WhiteLabel remains a discoverable API symbol, but its values are not used
+to rank recommendations.
+
+The maintainer-only Python generator resolves the supported, simple generated
+Swift getters and raw constants (numeric literals, references, base
+multiplication and RGBA strings). It preserves light/dark and compact/regular
+pairs. Unsupported or incomplete expressions are omitted, not inferred from
+comments or token names. The values describe the stock upstream providers, not
+arbitrary Swift evaluation or custom theme tuning. The registry does not
+contain upstream implementation code, component initializers, availability,
+deprecations or every public symbol.
 
 ## Regenerate (maintainer-only)
 
@@ -35,5 +43,17 @@ API candidates are available only when OUDS version discovery or an explicit
 project configuration identifies an exact matching registry. Unversioned pins
 and multiple conflicting versions are treated as a mismatch. Version inference
 does not inspect arbitrary nested workspaces or resolve dependencies.
+
+Value ranking uses **only the app's reference theme**. The project scanner
+looks for stock OUDS theme constructors in the scanned Swift files, including
+direct `OUDSThemeableView(theme: SoshTheme())` and simple same-file theme
+bindings. It does not resolve arbitrary runtime expressions, custom providers,
+or compiler types. If the theme cannot be uniquely identified, an explicit
+`oudsTheme` setting can supply the stock reference when no detected theme
+contradicts it. Multiple themes, custom providers, unsupported themes
+(including WhiteLabel), or conflicting evidence suppress value suggestions
+without suppressing findings. This also applies when the theme is outside the
+scanned inputs. The report records both the detected names and chosen reference.
+
 The Xcode extension only analyzes an active buffer, so it deliberately does not
 assert an OUDS version or offer API candidates.

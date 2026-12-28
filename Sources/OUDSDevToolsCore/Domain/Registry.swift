@@ -22,6 +22,13 @@ public struct Registry: Codable, Sendable {
         public var qualifiedName: String { "\(category).\(name)" }
     }
 
+    /// Source-resolved default values, keyed by semantic name, theme and context.
+    public struct TokenValues: Codable, Sendable {
+        public let referenceThemes: [String]
+        public let numeric: [String: [String: [String: Double]]]
+        public let colors: [String: [String: [String: String]]]
+    }
+
     public let schemaVersion: Int
     public let oudsVersion: String
     public let sourceCommit: String
@@ -29,6 +36,7 @@ public struct Registry: Codable, Sendable {
     public let themes: [Symbol]
     public let rawTokenTypes: [String]
     public let tokens: [Token]
+    public let tokenValues: TokenValues
 
     public func hasComponent(_ name: String) -> Bool {
         components.contains { $0.name == name }
