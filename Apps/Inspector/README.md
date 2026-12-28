@@ -5,20 +5,12 @@ built with OUDS iOS 4.0.0 and the Orange theme.
 
 ## 🚀 Installation
 
-Requires Xcode 26.4+ (Swift 6.3) on a supported Mac; deployment target macOS 13.
-Until a signed release is available, build from source:
+Requires macOS 13 or newer.
 
-```sh
-git clone https://github.com/pylapp/ouds-ios-devtools.git
-cd ouds-ios-devtools
-brew install xcodegen
-xcodegen generate --spec Apps/Inspector/project.yml
-open Apps/Inspector/OUDSInspector.xcodeproj
-```
+1. Download OUDS Inspector from the [4.0.0 release](https://github.com/pylapp/ouds-ios-devkit/releases/tag/4.0.0).
+2. Move `OUDSInspector.app` to **Applications** and open it.
 
-Select an authorized development team and run the `OUDSInspector` scheme.
-The resulting `OUDSInspector.app` is standalone. No Lint or Assist installation
-is required.
+No Lint, Assist or Xcode installation is required.
 
 ## 🛠️ Usage
 
@@ -29,10 +21,9 @@ is required.
 
 ![OUDS Inspector analyzing the AppleProject fixture](../../Documentation/Images/inspector.png)
 
-*Actual dashboard content captured on [macOS CI](https://github.com/pylapp/ouds-ios-devtools/actions/runs/52164072793), showing the bundled SwiftUI fixture and the OUDS Orange theme.*
+*Actual dashboard content captured on [macOS CI](https://github.com/pylapp/ouds-ios-devkit/actions/runs/52164072793), showing the bundled SwiftUI fixture and the OUDS Orange theme.*
 
-Findings are advisory, not a compliance score. Interactive app validation
-on a Mac is still pending.
+Findings are advisory, not a compliance score.
 
 The dashboard interface supports English and French. Analyzer findings and known operational errors are also localized. Rule IDs, reported source paths and JSON exports remain language-independent.
 

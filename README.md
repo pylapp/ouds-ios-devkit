@@ -25,11 +25,6 @@
   <a href="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/sbom.yml"><img src="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/sbom.yml/badge.svg?branch=main" alt="SBOM status" /></a>
 </p>
 
-## ⚙️ Status
-
-Early development, not an official Orange release. No release published yet.
-See the [roadmap](ROADMAP.md).
-
 ## 📦 Content
 
 | Tool | Purpose |
@@ -43,17 +38,25 @@ registry. All rules are active; findings are non-blocking review suggestions.
 
 ## 🚀 Quick start
 
-From a repository checkout:
+With OUDS DevTools 4.0.0, add this dependency to your Swift package:
 
-```sh
-swift run ouds-lint scan /path/to/your/project
+```swift
+.package(url: "https://github.com/pylapp/ouds-ios-devkit.git", exact: "4.0.0")
 ```
 
-Lint requires macOS and Swift 6.0+. Assist and Inspector target macOS 13+ and
-build with Xcode 26.4+ (Swift 6.3) on a supported Mac. The shared package uses
-[OUDS iOS 4.0.0 deployment minima](Documentation/macOS.md#requirements).
+From your project's Swift package directory, run:
 
-See each tool's README for setup and usage.
+```sh
+swift package plugin ouds-lint
+```
+
+For a standalone CLI, Xcode extension or macOS dashboard, download the
+corresponding tool from the [4.0.0 release](https://github.com/pylapp/ouds-ios-devkit/releases/tag/4.0.0).
+See each tool's README for installation and usage.
+
+Lint's SwiftPM plugins require macOS and Swift 6.0+. Assist and Inspector
+target macOS 13+. The shared package uses
+[OUDS iOS 4.0.0 deployment minima](Documentation/macOS.md#requirements).
 
 ## 📚 Documentation
 

@@ -7,10 +7,12 @@ See the individual READMEs for the quick start:
 
 ## CLI reference
 
+Install Lint via the [Lint README](../Sources/OUDSLintCLI/README.md).
+With the standalone CLI, run:
+
 ```sh
-swift run ouds-lint scan --help
-swift run ouds-lint registry
-swift run ouds-lint scan /path/to/your/project --format xcode
+./ouds-lint scan /path/to/your/project
+./ouds-lint scan --help
 ```
 
 The scanner recursively reviews one directory, defaulting to the current
@@ -20,8 +22,8 @@ starts with a hyphen.
 
 The default text format contains paths, line and column numbers, rule IDs,
 explanations and optional API candidates, including the compared theme values
-for value-ranked tokens. JSON produces a deterministic report;
-Xcode format emits file/line/column warning diagnostics.
+for value-ranked tokens. Optional `--format json` produces a deterministic
+report; `--format xcode` emits file/line/column warning diagnostics.
 
 All rules are active. A successful scan returns `0`, regardless of the number
 of findings; usage, configuration or operational failures return `2`.
@@ -37,9 +39,9 @@ reference but cannot override contradictory source evidence. Use `--config FILE`
 
 ## SwiftPM plugins
 
-See the [Lint README](../Sources/OUDSLintCLI/README.md) for the manifest
-examples and invocation. Use a local checkout or a pinned commit until a
-release is tagged.
+Add the 4.0.0 dependency to your `Package.swift` as shown in the
+[Lint README](../Sources/OUDSLintCLI/README.md). Invoke the plugin from the
+package directory with `swift package plugin ouds-lint`.
 
 - The [command plugin](../Plugins/OUDSLintCommand) scans the consuming package
   on demand.
@@ -50,7 +52,7 @@ release is tagged.
 Both are exercised against a real SwiftUI consuming package in macOS CI.
 Build-plugin incremental behavior and permissions in additional toolchains
 still require validation. SwiftPM currently treats the stamp as a generated
-resource; see [issue #6](https://github.com/pylapp/ouds-ios-devtools/issues/6).
+resource; see [issue #6](https://github.com/pylapp/ouds-ios-devkit/issues/6).
 Use Lint or Inspector for app-wide analysis of an Xcode project.
 
 ## Editor extension

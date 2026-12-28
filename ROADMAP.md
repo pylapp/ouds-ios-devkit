@@ -12,7 +12,7 @@
 - [ ] Validate plugin execution and incremental behavior in additional Xcode/SwiftPM toolchains; refine build bookkeeping.
 - [x] Define a versioned JSON report format and CI smoke checks.
 - [ ] Design an informational baseline to distinguish new, existing and resolved findings without hiding any findings.
-- [ ] Reintroduce opt-in strict enforcement only after rule validation and baseline support ([issue #7](https://github.com/pylapp/ouds-ios-devtools/issues/7)).
+- [ ] Reintroduce opt-in strict enforcement only after rule validation and baseline support ([issue #7](https://github.com/pylapp/ouds-ios-devkit/issues/7)).
 
 ## Milestone 2 — Developer experience
 - [x] Implement an editor command selecting potential findings (interactive validation pending).
@@ -31,7 +31,7 @@
 
 ## Tracking
 
-See [GitHub issues](https://github.com/pylapp/ouds-ios-devtools/issues) for the next implementation and validation tasks.
+See [GitHub issues](https://github.com/pylapp/ouds-ios-devkit/issues) for the next implementation and validation tasks.
 
 ## Future
 - Support multiple exact OUDS releases and custom themes.

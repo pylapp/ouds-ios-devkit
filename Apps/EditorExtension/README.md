@@ -5,29 +5,20 @@ own minimal containing app; it does not require Lint or Inspector.
 
 ## 🚀 Installation
 
-Requires Xcode 26.4+ (Swift 6.3) on a supported Mac; deployment target macOS 13.
-Until a signed release is available, build from source:
+Requires macOS 13 or newer and Xcode.
 
-```sh
-git clone https://github.com/pylapp/ouds-ios-devtools.git
-cd ouds-ios-devtools
-brew install xcodegen
-xcodegen generate --spec Apps/EditorExtension/project.yml
-open Apps/EditorExtension/OUDSAssist.xcodeproj
-```
-
-1. Select an authorized development team for both targets.
-2. Build and run the `OUDSAssist` scheme. The resulting `OUDSAssist.app`
-   contains the extension.
+1. Download OUDS Assist from the [4.0.0 release](https://github.com/pylapp/ouds-ios-devkit/releases/tag/4.0.0).
+2. Move `OUDSAssist.app` to **Applications** and open it once.
 3. Enable OUDS Assist in System Settings under **Xcode Source Editor**
    extensions, then relaunch Xcode.
 
+The containing app does not need to stay open.
 See the [activation guide](../../Documentation/macOS.md#assist) for
-version-specific settings. The containing app does not need to stay open.
+version-specific settings.
 
 ![OUDS Assist containing app](../../Documentation/Images/assist.png)
 
-*Actual containing-app content captured on [macOS CI](https://github.com/pylapp/ouds-ios-devtools/actions/runs/52164072793), composited on a light background for readability. The extension command itself runs in Xcode.*
+*Actual containing-app content captured on [macOS CI](https://github.com/pylapp/ouds-ios-devkit/actions/runs/52164072793), composited on a light background for readability. The extension command itself runs in Xcode.*
 
 ## 🛠️ Usage
 
@@ -36,7 +27,7 @@ version-specific settings. The containing app does not need to stay open.
 3. Review the selected lines, including unsaved edits.
 
 Assist only reviews the current editor buffer. It neither changes the source
-nor inspects the full project. Interactive activation still requires Mac validation.
+nor inspects the full project.
 
 The containing app supports English and French; the Xcode command name stays in English.
 

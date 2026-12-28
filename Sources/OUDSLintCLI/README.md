@@ -3,57 +3,60 @@
 Review Swift projects from the terminal or CI for hard-coded design values,
 raw tokens and native controls with possible OUDS alternatives.
 
-## 🚀 Installation
+## 🚀 Swift Package Manager
 
-Use macOS with Swift 6.0 or newer. Until a release is tagged, build from source:
-
-```sh
-git clone https://github.com/pylapp/ouds-ios-devtools.git
-cd ouds-ios-devtools
-swift build -c release
-```
-
-Run the executable at `.build/release/ouds-lint`, or use `swift run ouds-lint`
-from this checkout.
-
-## 🛠️ Usage
-
-### Command line
-
-```sh
-swift run ouds-lint scan /path/to/your/project
-swift run ouds-lint scan /path/to/your/project --format json > report.json
-```
-
-![OUDS Lint advisory diagnostics from macOS CI](../../Documentation/Images/lint-output.png)
-
-*Actual command-plugin output from the [macOS CI fixture](https://github.com/pylapp/ouds-ios-devtools/actions/runs/52161356698), rendered for readability (excerpt).*
-
-The scanner reviews one directory recursively, defaulting to the current directory.
-All rules are active and non-blocking. Exit status `0` means a successful
-scan; `2` means a usage or operational failure.
-
-### SwiftPM plugins
-
-Until a release is tagged, add the local package to the consuming manifest:
+Requires macOS and Swift 6.0 or newer. Add OUDS Lint 4.0.0 to the
+`dependencies` array of your `Package.swift`:
 
 ```swift
-.package(path: "../ouds-ios-devtools")
+.package(url: "https://github.com/pylapp/ouds-ios-devkit.git", exact: "4.0.0")
 ```
 
-Run the command plugin from the consuming package's root:
+From the package directory, run:
 
 ```sh
 swift package plugin ouds-lint
 ```
 
-For build-time review of the entire package, attach the build-tool plugin to one Swift target:
+SwiftPM resolves the dependency and builds the linter. The scan
+reviews the entire package directory; no local clone or configuration is required.
+
+![OUDS Lint advisory diagnostics from macOS CI](../../Documentation/Images/lint-output.png)
+
+*Actual command-plugin output from the [macOS CI fixture](https://github.com/pylapp/ouds-ios-devkit/actions/runs/52161356698), rendered for readability (excerpt).*
+
+### Optional: build-time review
+
+Add the build-tool plugin to one existing Swift target in `Package.swift`:
 
 ```swift
 .target(
     name: "MyFeature",
-    plugins: [.plugin(name: "OUDSLintBuildTool", package: "ouds-ios-devtools")]
+    plugins: [.plugin(name: "OUDSLintBuildTool", package: "ouds-ios-devkit")]
 )
+```
+
+The same package-wide scan runs during the build.
+
+## 🛠️ Standalone CLI
+
+For projects without a Swift package manifest, download the Lint archive from
+the [4.0.0 release](https://github.com/pylapp/ouds-ios-devkit/releases/tag/4.0.0).
+Extract it and keep the executable alongside its resource bundles. From that
+directory, run:
+
+```sh
+./ouds-lint scan /path/to/your/project
+```
+
+The scan recursively reviews one directory (the current directory by default).
+All rules are active and non-blocking. Exit status `0` means a successful
+scan; `2` means a usage or operational failure.
+
+To export a report for CI or automation, optionally add `--format json`:
+
+```sh
+./ouds-lint scan /path/to/your/project --format json > report.json
 ```
 
 ## 🌐 Languages
@@ -63,8 +66,8 @@ French. The CLI uses the message locale (`LC_ALL`, `LC_MESSAGES`, then `LANG`) o
 the macOS language preference:
 
 ```sh
-LC_ALL=fr_FR.UTF-8 swift run ouds-lint scan /path/to/your/project
-LC_ALL=en_US.UTF-8 swift run ouds-lint --help
+LC_ALL=fr_FR.UTF-8 swift package plugin ouds-lint
+LC_ALL=en_US.UTF-8 swift package plugin ouds-lint
 ```
 
 Commands, rule IDs, paths, Xcode diagnostic severity keywords and JSON output

@@ -1,13 +1,16 @@
 # Building and distributing the macOS tools
 
 Inspector and Assist have separate XcodeGen specifications, applications and
-bundle identifiers.
+bundle identifiers. For installation of released tools, use their individual
+[Lint](../Sources/OUDSLintCLI/README.md), [Assist](../Apps/EditorExtension/README.md)
+and [Inspector](../Apps/Inspector/README.md) READMEs. The instructions below are
+for maintainers building and distributing them.
 
 ## Requirements
 
 Build with Xcode 26.4 or newer and install
 [XcodeGen](https://github.com/yonaskolb/XcodeGen). Both products target macOS 13;
-the build host must support the newer Xcode version. Lint requires macOS and
+the build host must support the newer Xcode version. Building Lint or using its SwiftPM plugins requires macOS and
 Swift 6.0 or newer. The shared package declares the same deployment minima as
 OUDS iOS 4.0.0: iOS/iPadOS 15, macOS 13, visionOS 1, watchOS 11 and tvOS 16.
 
@@ -49,15 +52,17 @@ identifier if changing them.
 
 Release each tool independently after validation and maintainer approval:
 
-- Lint: a SwiftPM release or independently packaged CLI executable.
+- Lint: the SwiftPM release tag and an independent CLI archive containing the
+  executable and its SwiftPM resource bundles.
 - Inspector: a signed and notarized macOS app, packaged separately.
 - Assist: its own signed and notarized macOS containing app, packaged separately.
 
-Two separate DMGs are a proposed distribution format for the macOS apps.
+Use separate downloads for the macOS apps, for example two DMGs.
 Users of either app should not need to install the other. The containing app
 must be distributed with its XcodeKit extension, not as a bare extension
 bundle. See [Apple's app extension programming guide](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/ExtensionCreation.html).
 
 No signing certificates or notarization secrets are stored in the repository.
 CI compiles the products independently without signing; it does not produce a
-release artifact or substitute for interactive testing on a Mac.
+release artifact or substitute for interactive testing on a Mac. Interactive
+activation of Assist and use of Inspector on a physical Mac still require validation.
