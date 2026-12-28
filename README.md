@@ -31,6 +31,7 @@ and rule precision on real projects remain to be validated. See the [roadmap](RO
 
 Three macOS tools share `OUDSDevToolsCore`, a SwiftSyntax-based analysis engine
 with a versioned registry of OUDS 4.0.0 components, design tokens and themes.
+Each tool is independently installable; Inspector does not contain Assist.
 Findings are review suggestions, not compliance certification.
 
 ## 🚀 Quick start
@@ -49,7 +50,7 @@ Follow each tool's README for setup and usage.
 | Tool | Purpose |
 | --- | --- |
 | [OUDS Lint](Sources/OUDSLintCLI/README.md) | Swift package, CLI and SwiftPM plugins for project analysis and CI. |
-| [OUDS Assist](Apps/EditorExtension/README.md) | Xcode extension that detects potential gaps in the active Swift file. |
+| [OUDS Assist](Apps/EditorExtension/README.md) | Standalone Xcode extension (with its own minimal containing app) that detects potential gaps in the active Swift file. |
 | [OUDS Inspector](Apps/Inspector/README.md) | Native macOS dashboard using the OUDS Orange theme, with search, filters and JSON export. |
 
 [Architecture](Documentation/Architecture.md) · [Rules](Documentation/Rules.md) ·

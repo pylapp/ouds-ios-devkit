@@ -13,13 +13,13 @@ From the repository root:
 
 ```sh
 brew install xcodegen
-xcodegen generate --spec Apps/project.yml
-open Apps/OUDSInspector.xcodeproj
+xcodegen generate --spec Apps/Inspector/project.yml
+open Apps/Inspector/OUDSInspector.xcodeproj
 ```
 
-Select a development team for both targets in Xcode and choose unique bundle
-identifiers if needed. Build and run the `OUDSInspector` scheme. The application
-contains the [OUDS Assist extension](../EditorExtension/README.md) as well.
+Select an authorized development team in Xcode and choose a unique bundle
+identifier if needed. Build and run the `OUDSInspector` scheme. Inspector is
+a standalone dashboard; it neither contains nor requires OUDS Assist or Lint.
 See [macOS development and distribution](../../Documentation/macOS.md).
 
 ## Review a project

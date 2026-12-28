@@ -14,16 +14,19 @@
 - [ ] Design a baseline/suppression strategy for incremental adoption.
 
 ## Milestone 2 — Developer experience
-- [x] Implement an editor command selecting potential findings (unsigned Xcode build passed; interactive validation pending).
+- [x] Implement an editor command selecting potential findings (interactive validation pending).
 - [ ] Explore context-aware, explicitly confirmed corrections.
-- [ ] Add project/version configuration shared with the companion application.
-- [ ] Test the Xcode extension on physical macOS/Xcode installations.
+- [ ] Investigate project/version configuration that works independently of Inspector.
+- [x] Define a separate Xcode project and minimal containing app for Assist.
+- [ ] Test the standalone Xcode extension on physical macOS/Xcode installations.
+- [ ] Sign, notarize and package Assist independently.
 
 ## Milestone 3 — Inspector
 - [x] Implement a project picker and scan workflow (macOS validation pending).
 - [x] Implement report filters and JSON export (macOS validation pending).
 - [ ] Establish validated adoption metrics before showing any compliance score.
-- [ ] Sign, notarize and package the app with its embedded extension.
+- [x] Define Inspector as a standalone Xcode project without an editor extension.
+- [ ] Sign, notarize and package Inspector independently.
 
 ## Tracking
 

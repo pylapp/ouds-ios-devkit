@@ -13,5 +13,6 @@ See the [command and build-tool plugins](../Sources/OUDSLintCLI/README.md#swift-
 ## macOS app and Xcode extension
 
 See [OUDS Inspector](../Apps/Inspector/README.md) and
-[OUDS Assist](../Apps/EditorExtension/README.md). The extension is embedded in
-the companion application; there is no separate runtime package to install.
+[OUDS Assist](../Apps/EditorExtension/README.md). Assist ships in its own minimal
+containing application. Inspector is the independent dashboard; users can
+install either tool without the other or Lint.

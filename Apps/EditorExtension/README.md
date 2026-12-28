@@ -1,20 +1,35 @@
 # OUDS Assist
 
 Assist is an XcodeKit source editor extension for reviewing the currently open
-Swift file without leaving Xcode. It is embedded in the
-[OUDS Inspector](../Inspector/README.md) macOS application and uses the same
-analysis engine without linking the OUDS UI library.
+Swift file without leaving Xcode. It ships in its own minimal containing app,
+`OUDSAssist.app`, as required by the Apple app-extension distribution model.
+Xcode runs the extension; the containing app only provides installation and
+activation guidance. Neither Inspector nor Lint needs to be installed. Assist
+uses the shared analysis engine without linking the OUDS UI library.
 
 ## Build and enable
 
-Generate and build the companion Xcode project as described in the
-[Inspector README](../Inspector/README.md). Both targets have a minimum
-deployment target of macOS 13.
+Use macOS with Xcode 26.4 or newer and XcodeGen. Both Assist targets have a
+minimum deployment target of macOS 13. From the repository root:
 
-In Xcode, run the `OUDSEditorExtension` scheme and choose Xcode as the host if
-prompted. Alternatively, launch Inspector and enable its Xcode source editor
-extension in macOS System Settings (the location of the setting varies
-by macOS version).
+```sh
+brew install xcodegen
+xcodegen generate --spec Apps/EditorExtension/project.yml
+open Apps/EditorExtension/OUDSAssist.xcodeproj
+```
+
+Select an authorized development team for both targets. Build and run the
+`OUDSAssist` scheme to launch the containing app. Enable OUDS Assist under
+Xcode Source Editor extensions in macOS System Settings, then relaunch Xcode.
+On macOS Sequoia, the setting is under General > Login Items & Extensions;
+on Sonoma, it is under Privacy & Security > Extensions. The exact location
+varies by macOS version.
+
+For debugging, use the `OUDSEditorExtension` scheme and choose Xcode as its host
+if prompted. When a signed distribution is available, users will install only
+`OUDSAssist.app`; the extension is inside its bundle. No Inspector installation
+or source checkout will be required. See [Apple's extension documentation](https://developer.apple.com/documentation/xcodekit/creating-a-source-editor-extension)
+and the [macOS distribution guide](../../Documentation/macOS.md).
 
 ## Review the active file
 

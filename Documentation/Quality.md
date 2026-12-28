@@ -39,8 +39,9 @@ GitHub Actions invokes the checks individually.
 | `bundle exec fastlane format` | Apply the SwiftFormat baseline to Swift sources. |
 | `bundle exec fastlane check_format` | Read-only formatting check; fails on differences. |
 | `bundle exec fastlane check_dead_code` | Periphery scan of SwiftPM targets; advisory findings. |
-| `bundle exec fastlane check_dead_code_app` | Generate the Xcode project and scan the Inspector and embedded extension (macOS). |
-| `bundle exec fastlane update_sbom` | Resolve the Swift package and the Xcode app dependencies; generate `SBOM.json` in SPDX JSON format with Syft (Xcode required). |
+| `bundle exec fastlane check_dead_code_inspector` | Generate and scan the Inspector project (macOS). |
+| `bundle exec fastlane check_dead_code_assist` | Generate and scan the standalone Assist project (macOS). |
+| `bundle exec fastlane update_sbom` | Resolve the Swift package and both standalone Xcode projects' dependencies; generate `SBOM.json` in SPDX JSON format with Syft (Xcode required). |
 | `bundle exec fastlane check_vulnerabilities fail_on:high` | Run Grype against the SBOM and write `SBOM-vulnerabilities.json`. |
 
 SwiftLint starts with a conservative set of correctness and hygiene rules.
@@ -52,20 +53,19 @@ Periphery retains public API and Objective-C-accessible declarations because
 external consumers and runtime-loaded XcodeKit classes may not be visible to a
 static analysis. Findings are advisory; do not remove code automatically. Tool
 execution failures still fail the lane. The package scan is used in CI; the
-app-specific scan is available locally and requires Xcode.
+two app-specific scans are available locally and require Xcode.
 
 ## SBOM
 
-Syft catalogs the root Swift package dependencies, Inspector's separately
-resolved Xcode workspace dependencies (including OUDS iOS 4.0.0), and the
+Syft catalogs the root Swift package dependencies, both separately resolved
+Xcode workspace dependency graphs (only Inspector includes OUDS iOS 4.0.0), and the
 repository's Ruby tooling dependencies when the Bundler lockfile is available.
 The lane skips build/dependency caches, fixture projects and generated reports.
 It verifies that an SPDX document containing both SwiftSyntax and OUDS iOS
-was generated before replacing the existing SBOM. Both SwiftPM resolution
-files are uploaded with the SBOM in CI. For headless Xcode builds that do not
-write a workspace lockfile, the Inspector inventory lockfile is exported from
-SwiftPM's actual resolved checkout state. It is an inventory, not a committed
-build lockfile. The analyzer's bundled OUDS registry
+was generated before replacing the existing SBOM. The root and both Xcode project inventory lockfiles are uploaded with the SBOM in CI. For headless Xcode builds that do not
+write a workspace lockfile, each app's inventory lockfile is exported from
+SwiftPM's actual resolved checkout state. These are inventories, not committed
+build lockfiles. The analyzer's bundled OUDS registry
 remains source-derived metadata rather than a runtime dependency.
 
 Grype uses its vulnerability database and returns a failing status when findings

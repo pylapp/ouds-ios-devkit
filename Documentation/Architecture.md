@@ -11,6 +11,22 @@ flowchart TD
     C --> I[OUDS Inspector macOS app]
 ```
 
+## Independent products
+
+The monorepo shares source code, not installed applications. The root Swift
+package builds Lint and provides the analyzer and domain libraries. Inspector
+and Assist each have a separate XcodeGen project and build independently:
+
+- `Apps/Inspector/project.yml` builds `OUDSInspector.app` and links the OUDS
+  UI library; it contains no editor extension.
+- `Apps/EditorExtension/project.yml` builds `OUDSAssist.app`, a minimal
+  containing application with the XcodeKit extension in its PlugIns directory.
+  The containing app only presents activation instructions; the extension
+  runs in Xcode and does not depend on Inspector or the OUDS UI library.
+
+Each product can be distributed and installed independently. CI builds the
+two apps in separate macOS jobs and validates their bundle contents.
+
 ## Client layers
 
 Each client follows the same dependency-inversion pattern, with five source
@@ -46,7 +62,7 @@ directories within its executable target, keeping its single command-line
 product. SwiftPM unit tests inject repository and console doubles to exercise
 routing, strict exit codes, filtering, export failures and editor selections
 without running a GUI. The existing macOS integration tests exercise the real
-CLI and plugins and compile both Xcode targets.
+CLI and plugins and compile both independent Xcode projects.
 
 The two non-graphical clients do not invent navigation stacks or screens.
 Navigation means typed commands for Lint and the Xcode-owned editor route for

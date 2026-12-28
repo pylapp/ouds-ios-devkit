@@ -1,36 +1,50 @@
-# Building the macOS companion
+# Building and distributing the macOS tools
 
-The Xcode project is generated from the tracked XcodeGen specification rather than
-committing generated project files. Build with Xcode 26.4 or newer (Swift 6.3
-or newer), as required by OUDS iOS 4.0.0, and install [XcodeGen](https://github.com/yonaskolb/XcodeGen).
-
-```sh
-cd Apps
-xcodegen generate --spec project.yml
-open OUDSInspector.xcodeproj
-```
-
-Select your development team for both targets and choose a unique bundle identifier
-if needed. The identifiers in the spec are placeholders for development.
-Build and run the OUDSInspector scheme. Both targets declare macOS 13 as their
-minimum deployment version, matching the upstream package manifest. The build
-requires a Mac capable of running the newer Xcode; deployment and build-host
-requirements are different.
+Inspector and Assist have separate XcodeGen specifications, applications and
+bundle identifiers. Build with Xcode 26.4 or newer and install
+[XcodeGen](https://github.com/yonaskolb/XcodeGen). Both products target macOS 13;
+the build host must support the newer Xcode version.
 
 ## Inspector
 
-See the [Inspector README](../Apps/Inspector/README.md) for dashboard usage and
-OUDS UI integration.
+```sh
+xcodegen generate --spec Apps/Inspector/project.yml
+open Apps/Inspector/OUDSInspector.xcodeproj
+```
+
+Select an authorized development team and build the `OUDSInspector` scheme.
+The product is `OUDSInspector.app`, the standalone native OUDS dashboard.
+See the [Inspector README](../Apps/Inspector/README.md).
 
 ## Assist
 
-See the [Assist README](../Apps/EditorExtension/README.md) for extension
-activation, editor commands and XcodeKit limitations.
+```sh
+xcodegen generate --spec Apps/EditorExtension/project.yml
+open Apps/EditorExtension/OUDSAssist.xcodeproj
+```
+
+Select an authorized development team for both Assist targets and build the
+`OUDSAssist` scheme. The product is `OUDSAssist.app`, containing
+`Contents/PlugIns/OUDSEditorExtension.appex`. The app provides activation
+instructions; Xcode is the runtime host. Inspector is not involved.
+See the [Assist README](../Apps/EditorExtension/README.md) for activation and
+editor commands. The bundle identifiers in the specifications are development
+placeholders; keep the extension identifier prefixed by its containing app's
+identifier if changing them.
 
 ## Distribution
 
-Release only after compiling both targets, exercising the extension in Xcode,
-and verifying sandbox/resource behavior. A signed and notarized app or approved
-managed distribution can include both targets. No signing certificates or
-notarization secrets are stored in this repository. No release artifact is
-produced automatically by the initial CI.
+Release each tool independently after validation and maintainer approval:
+
+- Lint: a SwiftPM release or independently packaged CLI executable.
+- Inspector: a signed and notarized macOS app, packaged separately.
+- Assist: its own signed and notarized macOS containing app, packaged separately.
+
+Two separate DMGs are a proposed distribution format for the macOS apps.
+Users of either app should not need to install the other. The containing app
+must be distributed with its XcodeKit extension, not as a bare extension
+bundle. See [Apple's app extension programming guide](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/ExtensionCreation.html).
+
+No signing certificates or notarization secrets are stored in the repository.
+CI compiles the products independently without signing; it does not produce a
+release artifact or substitute for interactive testing on a Mac.
