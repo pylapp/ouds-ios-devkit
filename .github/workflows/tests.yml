@@ -58,7 +58,27 @@ jobs:
           grep -F "[hardcoded_spacing]" .build/plugin-build.log
           grep -F "[hardcoded_color]" .build/plugin-build.log
           grep -F "[hardcoded_opacity]" .build/plugin-build.log
-          test -n "$(find Tests/Fixtures/AppleProject/.build -name ouds-lint.stamp -type f -print -quit)"
+          fixture=Tests/Fixtures/AppleProject
+          stamp=$(find "$fixture/.build" -name ouds-lint.stamp.swift -type f -print -quit)
+          test -n "$stamp"
+          test -z "$(find "$fixture/.build" -name ouds-lint.stamp -type f -print -quit)"
+          test -z "$(find "$fixture/.build" -path '*.bundle/*' -name 'ouds-lint.stamp*' -print -quit)"
+          test -z "$(find "$fixture/.build" -name OUDSAppleFixture_AppleFeature.bundle -type d -print -quit)"
+          grep -F 'Generated completion marker for OUDS Lint.' "$stamp"
+          initial=$(stat -f %m "$stamp")
+          sleep 1
+          swift build --package-path "$fixture" --jobs 2
+          test "$(stat -f %m "$stamp")" = "$initial"
+          # A Swift source outside the attached target is still a scan input.
+          printf '\n// Changed scan input.\n' >> "$fixture/ReviewOnly/Standalone.swift"
+          swift build --package-path "$fixture" --jobs 2
+          after_source=$(stat -f %m "$stamp")
+          test "$after_source" -gt "$initial"
+          sleep 1
+          printf '\n' >> "$fixture/.ouds-devtools.json"
+          swift build --package-path "$fixture" --jobs 2
+          test "$(stat -f %m "$stamp")" -gt "$after_source"
+          test -z "$(find "$fixture/.build" -path '*.bundle/*' -name 'ouds-lint.stamp*' -print -quit)"
   inspector:
     runs-on: macos-26
     steps:

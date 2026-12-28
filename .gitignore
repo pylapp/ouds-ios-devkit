@@ -13,6 +13,8 @@ Apps/EditorExtension/EditorExtension.entitlements
 Apps/EditorExtension/Host/AssistHost.entitlements
 Apps/EditorExtension/Info.plist
 report.json
+ouds-lint.stamp
+ouds-lint.stamp.swift
 .bundle/
 vendor/bundle/
 fastlane/report.xml

@@ -13,7 +13,9 @@ struct OUDSLintBuildTool: BuildToolPlugin {
         guard !source.sourceFiles(withSuffix: "swift").isEmpty else { return [] }
         let tool = try context.tool(named: "OUDSLintCLI")
         let root = context.package.directoryURL
-        let stamp = context.pluginWorkDirectoryURL.appendingPathComponent("ouds-lint.stamp")
+        // SwiftPM treats other declared file outputs as generated resources.
+        // A comment-only Swift marker preserves incremental builds without a resource.
+        let stamp = context.pluginWorkDirectoryURL.appendingPathComponent("ouds-lint.stamp.swift")
         return [.buildCommand(
             displayName: "Review OUDS adoption in \(root.lastPathComponent)",
             executable: tool.url,

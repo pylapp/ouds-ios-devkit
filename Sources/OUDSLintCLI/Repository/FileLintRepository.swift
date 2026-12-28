@@ -27,6 +27,14 @@ struct FileLintRepository: LintRepository {
     func writeCompletionStamp(at path: String) throws {
         let url = URL(fileURLWithPath: path)
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try Data("OUDS lint completed\n".utf8).write(to: url, options: .atomic)
+        let contents = """
+        // Software: ouds-ios-devtools
+        // SPDX-License-Identifier: MIT
+        // SPDX-FileCopyrightText: Copyright (c) Pierre-Yves Lapersonne
+        // ✿✿✿✿ ʕ •ᴥ•ʔ/ ︻デ═一
+
+        // Generated completion marker for OUDS Lint. No runtime code.
+        """ + "\n"
+        try Data(contents.utf8).write(to: url, options: .atomic)
     }
 }

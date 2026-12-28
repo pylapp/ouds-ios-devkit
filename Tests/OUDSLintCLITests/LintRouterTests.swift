@@ -74,6 +74,17 @@ final class LintRouterTests: XCTestCase {
         XCTAssertFalse(console.errors.isEmpty)
     }
 
+    func testCompletionStampContainsOnlySwiftComments() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let stamp = directory.appendingPathComponent("ouds-lint.stamp.swift")
+        try FileLintRepository().writeCompletionStamp(at: stamp.path)
+        let contents = try String(contentsOf: stamp, encoding: .utf8)
+        XCTAssertTrue(contents.contains("Generated completion marker for OUDS Lint."))
+        XCTAssertTrue(contents.hasSuffix("\n"))
+        XCTAssertTrue(contents.split(separator: "\n").allSatisfy { $0.hasPrefix("//") })
+    }
+
     func testInvalidOptionAndHelpDoNotScan() {
         let repository = RepositoryStub()
         let console = ConsoleStub()

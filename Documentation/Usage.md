@@ -47,12 +47,15 @@ package directory with `swift package plugin ouds-lint`.
   on demand.
 - The [build-tool plugin](../Plugins/OUDSLintBuildTool) recursively reviews the
   consuming package. Attach it to one target per package to avoid redundant
-  scans. It writes a small completion stamp in the plugin work directory.
+  scans. It writes a comment-only Swift completion marker in the plugin work
+  directory. SwiftPM can use it for incremental builds without copying a
+  lint bookkeeping resource into the consuming target's resource bundle.
 
 Both are exercised against a real SwiftUI consuming package in macOS CI.
-Build-plugin incremental behavior and permissions in additional toolchains
-still require validation. SwiftPM currently treats the stamp as a generated
-resource; see [issue #6](https://github.com/pylapp/ouds-ios-devkit/issues/6).
+The build-tool tests check unchanged builds, changed source and configuration
+inputs, and the absence of the marker from resource bundles. The marker is
+compiled as an empty Swift source, adding no runtime declarations. Behavior
+and permissions in additional toolchains still require validation.
 Use Lint or Inspector for app-wide analysis of an Xcode project.
 
 ## Editor extension
