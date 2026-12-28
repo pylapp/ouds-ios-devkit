@@ -13,11 +13,22 @@ from unittest.mock import patch
 
 from package_release import (
     VERSION, artifact_name, lint_resources, notarize, signing_settings,
-    verify_app, write_checksum,
+    verify_app, verify_architectures, verify_universal, write_checksum,
 )
 
 
 class PackagingTests(unittest.TestCase):
+    def test_lipo_expects_binary_before_architecture_arguments(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            binary = Path(temporary) / "ouds-lint"
+            binary.touch()
+            with patch("package_release.run") as run:
+                verify_architectures(binary, "arm64")
+                run.assert_called_once_with("lipo", binary, "-verify_arch", "arm64")
+                run.reset_mock()
+                verify_universal(binary)
+                run.assert_called_once_with("lipo", binary, "-verify_arch", "arm64", "x86_64")
+
     def test_artifact_names_distinguish_release_from_validation(self):
         for tool, name, suffix in (("lint", "OUDSLint", "zip"),
                                    ("assist", "OUDSAssist", "dmg"),

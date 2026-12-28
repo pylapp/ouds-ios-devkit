@@ -68,9 +68,14 @@ def signing_settings(tool, unsigned, environment):
     return {key: environment[key].strip() for key in required}
 
 
-def verify_universal(binary):
+def verify_architectures(binary, *architectures):
     require(binary.is_file(), f"Missing executable: {binary}")
-    run("lipo", "-verify_arch", *ARCHITECTURES, binary)
+    # -verify_arch consumes the remaining arguments as architecture names.
+    run("lipo", binary, "-verify_arch", *architectures)
+
+
+def verify_universal(binary):
+    verify_architectures(binary, *ARCHITECTURES)
 
 
 def verify_macho_tree(root):
@@ -159,8 +164,7 @@ def package_lint(work, artifact, settings, jobs):
         run(*build, "--product", "ouds-lint")
         binary_directory = Path(run(*build, "--show-bin-path", capture=True))
         binary = binary_directory / "ouds-lint"
-        require(binary.is_file(), f"Missing CLI executable for {architecture}: {binary}")
-        run("lipo", "-verify_arch", architecture, binary)
+        verify_architectures(binary, architecture)
         slices.append(binary)
         current_resources = lint_resources(binary_directory)
         if resources is None:
