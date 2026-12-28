@@ -1,4 +1,4 @@
-name: DevTools CI
+name: Tests
 
 on:
   push:
@@ -9,11 +9,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_26.4.app/Contents/Developer
+  FASTLANE_SKIP_UPDATE_CHECK: "1"
+  FASTLANE_OPT_OUT_USAGE: "1"
+  HOMEBREW_NO_AUTO_UPDATE: "1"
 
 jobs:
   swift-package:
@@ -22,8 +25,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Toolchain
         run: xcodebuild -version && swift --version && python3 --version
-      - name: Build and test
-        run: swift test --jobs 2
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - name: Swift unit tests
+        run: bundle exec fastlane test_unit jobs:2
       - name: CLI help smoke test
         run: swift run ouds-lint --help
       - name: Validate successful advisory report
@@ -96,8 +103,10 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
-      - name: Verify source headers
-        run: python3 Scripts/check_headers.py
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
       - name: Check out pinned upstream sources
         uses: actions/checkout@v4
         with:
@@ -106,7 +115,7 @@ jobs:
           path: .cache/upstream
           persist-credentials: false
       - name: Test registry generator
-        run: python3 -m unittest discover -s Scripts -p "test_*.py"
+        run: bundle exec fastlane test_registry
       - name: Reproduce registry
         run: |
           python3 Scripts/generate_registry.py .cache/upstream --version 4.0.0 --output .cache/registry.json

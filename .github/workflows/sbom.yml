@@ -1,4 +1,4 @@
-name: DevTools Quality
+name: SBOM
 
 on:
   push:
@@ -9,54 +9,34 @@ permissions:
   contents: read
 
 concurrency:
-  group: quality-${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.4.app/Contents/Developer
+  FASTLANE_SKIP_UPDATE_CHECK: "1"
+  FASTLANE_OPT_OUT_USAGE: "1"
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+
 jobs:
-  quality:
+  sbom:
     runs-on: macos-26
     timeout-minutes: 30
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.4.app/Contents/Developer
-      FASTLANE_SKIP_UPDATE_CHECK: "1"
-      FASTLANE_OPT_OUT_USAGE: "1"
-      HOMEBREW_NO_AUTO_UPDATE: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
           bundler-cache: true
-      - name: Install quality tools
-        run: brew bundle --file Brewfile
-      - name: Validate Fastfile syntax
-        run: ruby -c fastlane/Fastfile
+      - name: Install software composition analysis tools
+        run: brew install syft grype xcodegen
       - name: Toolchain versions
         run: |
           swift --version
           bundle exec fastlane --version
-          swiftlint version
-          swiftformat --version
-          periphery version
+          xcodegen --version
           syft version
           grype version
-      - name: Swift unit tests
-        run: bundle exec fastlane test_unit jobs:2
-      - name: Registry generator unit tests
-        if: always()
-        run: bundle exec fastlane test_registry
-      - name: Verify source headers
-        if: always()
-        run: bundle exec fastlane check_headers
-      - name: SwiftLint
-        if: always()
-        run: bundle exec fastlane lint
-      - name: SwiftFormat (read-only)
-        if: always()
-        run: bundle exec fastlane check_format
-      - name: Periphery (advisory findings)
-        if: always()
-        run: bundle exec fastlane check_dead_code
       - name: Generate SPDX SBOM
         if: always()
         run: bundle exec fastlane update_sbom

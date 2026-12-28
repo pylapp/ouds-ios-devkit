@@ -24,6 +24,23 @@ The Fastlane gem is pinned; Homebrew installs the current compatible tool
 versions. CI logs the effective versions and publishes the resolved SwiftPM and
 Ruby dependency files with the SBOM.
 
+## GitHub Actions
+
+Each check runs in an independent macOS workflow on pushes, pull requests
+and manual dispatches. Only the required Homebrew tools are installed for each
+workflow; a failure in one does not prevent the others from reporting results.
+
+| Workflow | Scope |
+| --- | --- |
+| [Tests](../.github/workflows/tests.yml) | Swift and Python unit tests, CLI/plugin integration, standalone app builds and registry reproducibility. |
+| [Lint](../.github/workflows/lint.yml) | SwiftLint, source headers and Fastfile syntax. |
+| [Format](../.github/workflows/format.yml) | Read-only SwiftFormat check. |
+| [Dead code](../.github/workflows/dead-code.yml) | Advisory Periphery scan of SwiftPM targets. |
+| [SBOM](../.github/workflows/sbom.yml) | SPDX inventory generation, Grype vulnerability scan and artifact upload. |
+
+The [documentation screenshots workflow](../.github/workflows/documentation-screenshots.yml)
+is separate from the quality checks and remains available on demand.
+
 ## Lanes
 
 Run each independent lane from the repository root. There is no aggregate lane;

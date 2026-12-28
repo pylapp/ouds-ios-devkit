@@ -1,0 +1,43 @@
+name: Lint
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.4.app/Contents/Developer
+  FASTLANE_SKIP_UPDATE_CHECK: "1"
+  FASTLANE_OPT_OUT_USAGE: "1"
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+
+jobs:
+  lint:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - name: Install SwiftLint
+        run: brew install swiftlint
+      - name: Toolchain versions
+        run: |
+          swift --version
+          bundle exec fastlane --version
+          swiftlint version
+      - name: Validate Fastfile syntax
+        run: ruby -c fastlane/Fastfile
+      - name: Verify source headers
+        run: bundle exec fastlane check_headers
+      - name: SwiftLint
+        run: bundle exec fastlane lint

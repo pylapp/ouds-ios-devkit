@@ -17,8 +17,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/ci.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/ci.yml/badge.svg?branch=main" alt="DevTools CI status" /></a>
-  <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/quality.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/quality.yml/badge.svg?branch=main" alt="DevTools Quality status" /></a>
+  <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/tests.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/tests.yml/badge.svg?branch=main" alt="Tests status" /></a>
+  <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/lint.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/lint.yml/badge.svg?branch=main" alt="Lint status" /></a>
+  <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/format.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/format.yml/badge.svg?branch=main" alt="Format status" /></a>
+  <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/dead-code.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/dead-code.yml/badge.svg?branch=main" alt="Dead code status" /></a>
+  <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/sbom.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/sbom.yml/badge.svg?branch=main" alt="SBOM status" /></a>
 </p>
 
 ## ⚙️ Status
@@ -60,7 +63,8 @@ See each tool's README for setup and usage.
 ## 🤝 Contributing
 
 See the [quality guide](Documentation/Quality.md) for individual Fastlane lanes,
-tests, lint, formatting, dead code and SBOM. CI runs exclusively on macOS.
+tests, lint, formatting, dead code and SBOM. Each check has an independent
+GitHub Actions workflow running exclusively on macOS.
 
 ## 🔒 Data and privacy
 
