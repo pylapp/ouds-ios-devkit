@@ -9,7 +9,7 @@
   <br>
   Review design-system adoption from your terminal, Xcode or macOS app.
   <br>
-  <a href="https://github.com/pylapp/ouds-ios-devtools/issues">Issues and feature requests</a>
+  <a href="https://github.com/pylapp/ouds-ios-devkit/issues">Issues and feature requests</a>
   ·
   <a href="https://github.com/Orange-OpenSource/ouds-ios">OUDS iOS</a>
   ·
@@ -17,12 +17,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/tests.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/tests.yml/badge.svg?branch=main" alt="Tests status" /></a>
-  <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/lint.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/lint.yml/badge.svg?branch=main" alt="Lint status" /></a>
-  <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/format.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/format.yml/badge.svg?branch=main" alt="Format status" /></a>
-  <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/dead-code.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/dead-code.yml/badge.svg?branch=main" alt="Dead code status" /></a>
-  <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/swiftpolyglot.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/swiftpolyglot.yml/badge.svg?branch=main" alt="Localizations status" /></a>
-  <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/sbom.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/sbom.yml/badge.svg?branch=main" alt="SBOM status" /></a>
+  <a href="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/tests.yml"><img src="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/tests.yml/badge.svg?branch=main" alt="Tests status" /></a>
+  <a href="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/lint.yml"><img src="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/lint.yml/badge.svg?branch=main" alt="Lint status" /></a>
+  <a href="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/format.yml"><img src="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/format.yml/badge.svg?branch=main" alt="Format status" /></a>
+  <a href="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/dead-code.yml"><img src="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/dead-code.yml/badge.svg?branch=main" alt="Dead code status" /></a>
+  <a href="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/swiftpolyglot.yml"><img src="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/swiftpolyglot.yml/badge.svg?branch=main" alt="Localizations status" /></a>
+  <a href="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/sbom.yml"><img src="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/sbom.yml/badge.svg?branch=main" alt="SBOM status" /></a>
 </p>
 
 ## ⚙️ Status
@@ -63,10 +63,13 @@ See each tool's README for setup and usage.
 
 ## 🤝 Contributing
 
-See the [developer guide](.github/DEVELOP.md) for setup, DCO, Conventional
-Commits, Git hooks, AI attribution and development workflows. The
-[quality guide](Documentation/Quality.md) describes the individual Fastlane
-lanes and independent macOS CI checks.
+[Contributing guide](.github/CONTRIBUTING.md) ·
+[Developer guide](.github/DEVELOP.md) ·
+[Quality guide](Documentation/Quality.md)
+
+[Code of Conduct](.github/CODE_OF_CONDUCT.md) ·
+[Code of Conflict](.github/CODE_OF_CONFLICT.md) ·
+[Security policy](.github/SECURITY.md)
 
 ## 🔒 Data and privacy
 
