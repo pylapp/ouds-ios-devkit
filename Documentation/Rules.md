@@ -1,6 +1,6 @@
 # Rules (initial review set)
 
-All rules default to warnings. They operate on syntax in files that import SwiftUI
+All rules are active and report only non-blocking advisory warnings. They operate on syntax in files that import SwiftUI
 or an OUDS module. They are **not** compiler diagnostics or proof of non-compliance.
 There is no type resolution, automatic refactoring, arbitrary numeric matching,
 or accessibility certification.
@@ -38,17 +38,13 @@ Create `.ouds-devtools.json` in the project root:
 ```json
 {
   "oudsVersion": "4.0.0",
-  "disabledRules": ["native_link"],
-  "severities": {
-    "hardcoded_color": "warning"
-  },
-  "excludedDirectories": ["Legacy"]
+  "excludedDirectories": []
 }
 ```
 
-All fields are optional. Advisory warnings do not fail a scan. A consuming
-project can explicitly configure an individual severity as `error` if needed;
-there is no global warning escalation option. If a pinned OUDS version is detected, it must agree
+All fields are optional and only configure the scope/version of analysis, not
+the rule set. All rules are always active for the analyzed Swift source.
+Findings never cause a scan to fail. If a pinned OUDS version is detected, it must agree
 with an explicit version. Conflicting or unknown versions disable API candidates,
 but syntax-based review findings still appear.
 

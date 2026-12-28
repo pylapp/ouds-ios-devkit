@@ -26,11 +26,11 @@ Exit status:
 | Code | Meaning |
 | --- | --- |
 | 0 | Successful scan; advisory warnings do not cause failure. |
-| 1 | Findings explicitly configured as errors by the consuming project. |
 | 2 | Usage, configuration or operational failure. |
 
-All rules default to advisory warnings. There is no global strict mode;
-warning-only reports leave the exit status at zero, including in CI.
+All rules are active and all findings are advisory warnings. Rules cannot be
+disabled, promoted to errors or otherwise customized. A successful scan
+returns zero regardless of the number of findings, including in CI.
 
 ## Swift Package Manager integrations
 
@@ -69,7 +69,8 @@ For app-wide analysis of an Xcode project, use the CLI or
 ## Configuration and limitations
 
 Add an optional `.ouds-devtools.json` in the analyzed project root to configure
-rules, severities, exclusions or the OUDS version. See the
+the OUDS version and directory exclusions for scan scope. Rule configuration
+is not supported. See the
 [example configuration](../../.ouds-devtools.example.json) and
 [rule reference](../../Documentation/Rules.md).
 

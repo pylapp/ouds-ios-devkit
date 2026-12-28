@@ -39,7 +39,7 @@ implement them and can be replaced by test doubles.
 | Navigation | Parses arguments into typed command routes. | Declares project/export routes and system panel navigation. | Declares the editor command route owned by Xcode. |
 | Router | Dispatches commands and returns exit codes. | Handles user navigation intents and coordinates the view model. | Dispatches the active-buffer selection command. |
 | Presentation | Renders text, JSON and Xcode diagnostic formats to a console port. | SwiftUI views with OUDS, observable view model and presentation state. | Maps editor snapshots and selections to XcodeKit. |
-| Domain | Scan, advisory exit status, successful completion and registry/rule use cases. | Scan/export use cases, repository contract and finding filters. | Review repository contract and deterministic line selection use case. |
+| Domain | Scan, successful completion and registry/rule use cases. | Scan/export use cases, repository contract and finding filters. | Review repository contract and deterministic line selection use case. |
 | Repository | Resolves local paths, runs shared project analysis, writes completion stamps. | Handles scoped filesystem access, background scans and report export. | Runs the shared analyzer against the editor's source snapshot. |
 
 ```mermaid
@@ -60,7 +60,7 @@ The Inspector and Assist domains are separate SwiftPM targets
 XcodeKit and the OUDS UI library. The CLI has the same boundaries as source
 directories within its executable target, keeping its single command-line
 product. SwiftPM unit tests inject repository and console doubles to exercise
-routing, advisory exit codes, filtering, export failures and editor selections
+routing, successful advisory scans, filtering, export failures and editor selections
 without running a GUI. The existing macOS integration tests exercise the real
 CLI and plugins and compile both independent Xcode projects.
 
@@ -77,7 +77,10 @@ available under `OUDSDevToolsCore`.
 
 The registry lists discoverable API symbols, not automatic substitutions. A small,
 reviewable mapping connects native UI constructs to possible OUDS components.
-The core parses Swift source using SwiftSyntax/SwiftParser. No dependency on the
+The core parses Swift source using SwiftSyntax/SwiftParser. Every rule applies
+without per-project customization; all findings are advisory warnings. Report
+filters are presentation-only. Project configuration controls scan scope and
+OUDS version detection, not rule activation or severity. No dependency on the
 OUDS UI framework, build, network service, compiler index or source upload is required.
 
 The CLI analyses files and project directories. A command plugin runs it on demand;

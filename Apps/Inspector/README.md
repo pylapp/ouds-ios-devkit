@@ -25,14 +25,14 @@ See [macOS development and distribution](../../Documentation/macOS.md).
 ## Review a project
 
 1. Choose a local project directory with the system file picker.
-2. Review the counts of scanned files, warnings and errors, and the detected
+2. Review the counts of scanned files and review findings, and the detected
    OUDS version.
-3. Search findings, filter by severity or rule, and view the file, line,
+3. Search findings, filter the displayed report by rule, and view the file, line,
    explanation and optional API candidates.
 4. Export the report as JSON if needed.
 
 Inspector reads the same optional `.ouds-devtools.json` as
-[OUDS Lint](../../Sources/OUDSLintCLI/README.md). Code and reports remain local.
+[OUDS Lint](../../Sources/OUDSLintCLI/README.md). All rules remain active; display filters never affect the scan. Code and reports remain local.
 
 ## OUDS integration
 

@@ -1,8 +1,4 @@
 {
   "oudsVersion": "4.0.0",
-  "disabledRules": [],
-  "severities": {
-    "hardcoded_color": "warning"
-  },
-  "excludedDirectories": ["Legacy"]
+  "excludedDirectories": []
 }
