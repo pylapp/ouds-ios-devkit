@@ -3,8 +3,8 @@
 The first bundled catalog describes the OUDS iOS 4.0.0 release, commit
 [f14d9bc78b67922611e062ad3abb721f20ff174a](https://github.com/Orange-OpenSource/ouds-ios/tree/f14d9bc78b67922611e062ad3abb721f20ff174a).
 It is generated from public SwiftUI view declarations, public theme types, the
-theme contract, semantic token protocol properties, and core raw-token enum
-names. Upstream OUDS iOS is copyright Orange SA and distributed under the MIT
+theme contract, semantic token protocol properties, and every public raw-token declaration in
+the core and brand namespaces. Upstream OUDS iOS is copyright Orange SA and distributed under the MIT
 license ([upstream license](https://github.com/Orange-OpenSource/ouds-ios/blob/4.0.0/LICENSE)).
 
 The registry stores names, categories, types, source paths and **resolved
@@ -12,10 +12,23 @@ default token values** for Orange, Orange Compact, Sosh and Wireframe.
 WhiteLabel remains a discoverable API symbol, but its values are not used
 to rank recommendations.
 
-The maintainer-only Python generator resolves the supported, simple generated
-Swift getters and raw constants (numeric literals, references, base
-multiplication and RGBA strings). It preserves light/dark and compact/regular
-pairs. Unsupported or incomplete expressions are omitted, not inferred from
+The 4.0.0 inventory contains 726 raw declarations across 15 namespaces and
+1,239 semantic declarations across all 13 theme categories. Raw values include
+brand palettes and font families, dimensions, borders, opacity, elevation,
+effects, grids and color modes. All 726 raw values are resolved.
+
+The semantic value index includes 433 numeric, 664 color, 75 text and 35
+composite token names with at least one resolved reference-theme value.
+It covers dimensions, spaces, sizes, borders, colors (including chart and
+decorative colors), fonts, opacities, elevations, effects, grids and color
+modes. Counts refer to distinct value keys, not declaration counts; a token
+can be absent or forbidden in a particular theme. Component-specific tokens
+are outside this raw and semantic inventory.
+
+The maintainer-only Python generator resolves simple generated Swift getters
+and raw constants (numeric literals, references, base multiplication, strings,
+RGBA colors and known typography/elevation constructors). It preserves
+light/dark and compact/regular contexts, including composite fields. Unsupported or incomplete expressions are omitted, not inferred from
 comments or token names. The values describe the stock upstream providers, not
 arbitrary Swift evaluation or custom theme tuning. The registry does not
 contain upstream implementation code, component initializers, availability,

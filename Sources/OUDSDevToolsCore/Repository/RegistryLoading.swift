@@ -8,7 +8,7 @@ import Foundation
 extension Registry {
     public static func load(from url: URL) throws -> Self {
         let catalog = try JSONDecoder().decode(Self.self, from: Data(contentsOf: url))
-        guard catalog.schemaVersion == 2, !catalog.oudsVersion.isEmpty else {
+        guard catalog.schemaVersion == 3, !catalog.oudsVersion.isEmpty else {
             throw DevToolsError.invalidRegistry
         }
         return catalog

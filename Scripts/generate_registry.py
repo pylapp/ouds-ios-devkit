@@ -16,7 +16,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from resolve_token_values import token_values
+from resolve_token_values import raw_inventory, token_values
 
 ROOT = Path("OUDS/Core")
 CATEGORIES = {
@@ -30,7 +30,7 @@ COMPONENT = re.compile(
     r"^public\s+struct\s+(OUDS\w+)(?:<[^\n]+?>)?\s*:\s*(?:SwiftUI\.)?View\b",
     re.MULTILINE,
 )
-TOKEN = re.compile(r"^\s*var\s+(\w+)\s*:\s*(\w+)\s*\{\s*get\s*\}", re.MULTILINE)
+TOKEN = re.compile(r"^\s*var\s+(`?\w+`?)\s*:\s*(\w+)\s*\{\s*get\s*\}", re.MULTILINE)
 PROTOCOL = re.compile(r"^public\s+protocol\s+(\w+)", re.MULTILINE)
 RAW = re.compile(r"^(?:@frozen\s+)?public\s+enum\s+(\w+RawTokens)\b", re.MULTILINE)
 THEME = re.compile(r"^(?:public|open)\s+(?:final\s+)?class\s+(\w+Theme)\s*:", re.MULTILINE)
@@ -52,8 +52,12 @@ def inventory(root: Path, version: str, commit: str) -> dict:
     for path in sorted((core / "Themes").glob("*/Sources/*Theme.swift")):
         for match in THEME.finditer(path.read_text(encoding="utf-8")):
             themes[match[1]] = {"name": match[1], "sourcePath": path.relative_to(root).as_posix()}
-    for path in sorted((core / "Tokens/RawTokens/Sources/Declarations").glob("*.swift")):
+    raw_declarations = list((core / "Tokens/RawTokens/Sources/Declarations").glob("*.swift"))
+    raw_declarations += list((core / "Themes").glob("*/Sources/Declarations/*RawTokens.swift"))
+    for path in sorted(raw_declarations):
         raw_types.update(RAW.findall(path.read_text(encoding="utf-8")))
+    raw_files = list((core / "Tokens/RawTokens/Sources/Values").glob("*RawTokens+Values.swift"))
+    raw_files += list((core / "Themes").glob("*/Sources/Values/RawTokens/*RawTokens+Values.swift"))
     for path in sorted((core / "Tokens/SemanticTokens/Sources/Values").glob("*.swift")):
         source = path.read_text(encoding="utf-8")
         protocol = PROTOCOL.search(source)
@@ -64,17 +68,33 @@ def inventory(root: Path, version: str, commit: str) -> dict:
             continue
         for match in TOKEN.finditer(source):
             name, token_type = match.groups()
+            name = name.strip("`")
             key = (category, name, token_type)
             tokens[key] = {"category": category, "name": name, "type": token_type,
                            "protocolName": protocol[1], "sourcePath": path.relative_to(root).as_posix()}
     if not all((components, themes, raw_types, tokens)):
         raise ValueError("Empty inventory; check upstream source layout before publishing")
-    return {"schemaVersion": 2, "oudsVersion": version, "sourceCommit": commit,
+    return {"schemaVersion": 3, "oudsVersion": version, "sourceCommit": commit,
             "components": [components[k] for k in sorted(components)],
             "themes": [themes[k] for k in sorted(themes)],
             "rawTokenTypes": sorted(raw_types),
+            "rawTokens": raw_inventory(root, raw_files),
             "tokens": [tokens[k] for k in sorted(tokens)],
             "tokenValues": token_values(core, list(tokens.values()), list(themes))}
+
+
+def render(value, depth=0):
+    """Keep record-shaped entries on one line; maintain readable map boundaries."""
+    indent = "  " * depth
+    if isinstance(value, list):
+        if not value:
+            return "[]"
+        entries = [indent + "  " + json.dumps(item, ensure_ascii=False, separators=(",", ":")) for item in value]
+        return "[\n" + ",\n".join(entries) + "\n" + indent + "]"
+    if isinstance(value, dict) and value and depth < 3:
+        entries = [indent + "  " + json.dumps(key) + ": " + render(item, depth + 1) for key, item in value.items()]
+        return "{\n" + ",\n".join(entries) + "\n" + indent + "}"
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
 def main():
@@ -93,7 +113,7 @@ def main():
     result = inventory(args.checkout, args.version, commit)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     # Compact, deterministic output with one line per record category.
-    args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    args.output.write_text(render(result) + "\n", encoding="utf-8")
     print(f"{len(result['components'])} components, {len(result['tokens'])} semantic token declarations, "
           f"{len(result['themes'])} themes, {len(result['rawTokenTypes'])} raw-token types")
 

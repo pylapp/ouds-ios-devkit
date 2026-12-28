@@ -22,11 +22,23 @@ public struct Registry: Codable, Sendable {
         public var qualifiedName: String { "\(category).\(name)" }
     }
 
+    public struct RawToken: Codable, Sendable {
+        public let namespace: String
+        public let name: String
+        public let type: String
+        public let sourcePath: String
+        public let value: String?
+
+        public var qualifiedName: String { "\(namespace).\(name)" }
+    }
+
     /// Source-resolved default values, keyed by semantic name, theme and context.
     public struct TokenValues: Codable, Sendable {
         public let referenceThemes: [String]
         public let numeric: [String: [String: [String: Double]]]
         public let colors: [String: [String: [String: String]]]
+        public let text: [String: [String: [String: String]]]
+        public let composites: [String: [String: [String: [String: String]]]]
     }
 
     public let schemaVersion: Int
@@ -35,6 +47,7 @@ public struct Registry: Codable, Sendable {
     public let components: [Symbol]
     public let themes: [Symbol]
     public let rawTokenTypes: [String]
+    public let rawTokens: [RawToken]
     public let tokens: [Token]
     public let tokenValues: TokenValues
 
