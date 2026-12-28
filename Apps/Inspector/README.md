@@ -3,19 +3,22 @@
 A standalone macOS dashboard to review OUDS adoption in local Swift projects,
 built with OUDS iOS 4.0.0 and the Orange theme.
 
-## 🚀 Setup
+## 🚀 Installation
 
 Requires Xcode 26.4+ (Swift 6.3) on a supported Mac; deployment target macOS 13.
-From the repository root:
+Until a signed release is available, build from source:
 
 ```sh
+git clone https://github.com/pylapp/ouds-ios-devtools.git
+cd ouds-ios-devtools
 brew install xcodegen
 xcodegen generate --spec Apps/Inspector/project.yml
 open Apps/Inspector/OUDSInspector.xcodeproj
 ```
 
 Select an authorized development team and run the `OUDSInspector` scheme.
-No Lint or Assist installation is required.
+The resulting `OUDSInspector.app` is standalone. No Lint or Assist installation
+is required.
 
 ## 🛠️ Usage
 
@@ -31,4 +34,4 @@ on a Mac is still pending.
 
 [Build and distribution](../../Documentation/macOS.md#inspector) ·
 [Rules and configuration](../../Documentation/Rules.md) ·
-[OUDS integration and architecture](../../Documentation/Architecture.md#inspector-ui)
+[OUDS integration and architecture](../../Documentation/Architecture.md#inspector-ui) · [MIT license](../../LICENSE)

@@ -3,11 +3,18 @@
 Review Swift projects from the terminal or CI for hard-coded design values,
 raw tokens and native controls with possible OUDS alternatives.
 
-## 🚀 Setup
+## 🚀 Installation
 
-Use macOS with Swift 6.0 or newer. From a repository checkout, run the CLI
-directly or build it with `swift build -c release` and use
-`.build/release/ouds-lint`.
+Use macOS with Swift 6.0 or newer. Until a release is tagged, build from source:
+
+```sh
+git clone https://github.com/pylapp/ouds-ios-devtools.git
+cd ouds-ios-devtools
+swift build -c release
+```
+
+Run the executable at `.build/release/ouds-lint`, or use `swift run ouds-lint`
+from this checkout.
 
 ## 🛠️ Usage
 
@@ -18,6 +25,10 @@ swift run ouds-lint scan /path/to/your/project
 swift run ouds-lint scan --root /path/to/your/project --format json > report.json
 swift run ouds-lint rules
 ```
+
+![OUDS Lint advisory diagnostics from macOS CI](../../Documentation/Images/lint-output.png)
+
+*Actual command-plugin output from the [macOS CI fixture](https://github.com/pylapp/ouds-ios-devtools/actions/runs/52161356698), rendered for readability (excerpt).*
 
 All rules are active and non-blocking. Exit status `0` means a successful
 scan; `2` means a usage or operational failure.
@@ -50,4 +61,4 @@ For build-time review, attach the build-tool plugin to a Swift target:
 [Usage and plugin details](../../Documentation/Usage.md) ·
 [Rules and configuration](../../Documentation/Rules.md) ·
 [Registry](../../Documentation/Registry.md) ·
-[Architecture](../../Documentation/Architecture.md)
+[Architecture](../../Documentation/Architecture.md) · [MIT license](../../LICENSE)

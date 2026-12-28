@@ -64,9 +64,18 @@ tests, lint, formatting, dead code and SBOM. CI runs exclusively on macOS.
 
 ## 🔒 Data and privacy
 
-No analyzed application source is uploaded or modified.
+The Orange Unified Design System DevTools are a set of developer tools that
+allow developers to review OUDS adoption in their applications. As such:
+
+- these tools do not collect, transmit or store personal data for their own purposes;
+- these tools analyze source code locally and do not upload or modify it;
+- no device permission is required beyond access to the selected source files
+  and enabling the Xcode extension when using OUDS Assist.
+
+Source files and exported reports can themselves contain personal data;
+they remain under the developer's control.
 
 ## ⚖️ Copyright and license
 
-Project licensing is not finalized. The OUDS logo and design system come from
-[OUDS iOS](https://github.com/Orange-OpenSource/ouds-ios).
+Code licensed under the [MIT License](LICENSE).
+The OUDS logo and design system come from [OUDS iOS](https://github.com/Orange-OpenSource/ouds-ios); see its [NOTICE](https://github.com/Orange-OpenSource/ouds-ios/blob/main/NOTICE.txt) for assets.

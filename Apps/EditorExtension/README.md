@@ -3,20 +3,27 @@
 Review the active Swift file directly in Xcode. Assist is distributed in its
 own minimal containing app; it does not require Lint or Inspector.
 
-## 🚀 Setup
+## 🚀 Installation
 
 Requires Xcode 26.4+ (Swift 6.3) on a supported Mac; deployment target macOS 13.
-From the repository root:
+Until a signed release is available, build from source:
 
 ```sh
+git clone https://github.com/pylapp/ouds-ios-devtools.git
+cd ouds-ios-devtools
 brew install xcodegen
 xcodegen generate --spec Apps/EditorExtension/project.yml
 open Apps/EditorExtension/OUDSAssist.xcodeproj
 ```
 
-Select an authorized development team for both targets and run the
-`OUDSAssist` scheme. Enable OUDS Assist in System Settings under
-**Xcode Source Editor** extensions, then relaunch Xcode.
+1. Select an authorized development team for both targets.
+2. Build and run the `OUDSAssist` scheme. The resulting `OUDSAssist.app`
+   contains the extension.
+3. Enable OUDS Assist in System Settings under **Xcode Source Editor**
+   extensions, then relaunch Xcode.
+
+See the [activation guide](../../Documentation/macOS.md#assist) for
+version-specific settings. The containing app does not need to stay open.
 
 ## 🛠️ Usage
 
@@ -31,4 +38,4 @@ nor inspects the full project. Interactive activation still requires Mac validat
 
 [Activation and distribution](../../Documentation/macOS.md#assist) ·
 [Rules](../../Documentation/Rules.md) ·
-[Architecture](../../Documentation/Architecture.md)
+[Architecture](../../Documentation/Architecture.md) · [MIT license](../../LICENSE)
