@@ -26,20 +26,30 @@ public struct ProjectScanner: Sendable {
         let versions = try detectVersions(root: root)
         let status: VersionStatus = versions.isEmpty ? .unknown :
             (versions == [registry.oudsVersion] ? .compatible : .mismatch)
-        let analyzer = Analyzer(registry: registry)
+        let sources = try paths.map { url in
+            (path: relativePath(url, to: root), source: try String(contentsOf: url, encoding: .utf8))
+        }
+        let detector = ThemeDetector(knownThemes: Set(registry.themes.map(\.name)))
+        var evidence = ThemeEvidence()
+        for file in sources {
+            evidence.merge(detector.detect(source: file.source))
+        }
+        let referenceTheme = status == .compatible
+            ? evidence.referenceTheme(explicit: configuration.oudsTheme, supported: registry.tokenValues.referenceThemes)
+            : nil
+        let analyzer = Analyzer(registry: registry, referenceTheme: referenceTheme)
         var findings: [Finding] = []
-        for url in paths {
-            let path = relativePath(url, to: root)
-            let source = try String(contentsOf: url, encoding: .utf8)
-            findings.append(contentsOf: analyzer.analyze(source: source, path: path,
+        for file in sources {
+            findings.append(contentsOf: analyzer.analyze(source: file.source, path: file.path,
                                                         includeCandidates: status == .compatible))
         }
         findings.sort {
             ($0.path, $0.line, $0.column, $0.rule.rawValue) < ($1.path, $1.line, $1.column, $1.rule.rawValue)
         }
-        return Report(schemaVersion: 1, registryVersion: registry.oudsVersion,
+        return Report(schemaVersion: 2, registryVersion: registry.oudsVersion,
                       detectedOUDSVersions: versions, versionStatus: status,
-                      filesScanned: paths.count, findings: findings)
+                      filesScanned: paths.count, findings: findings,
+                      referenceTheme: referenceTheme, detectedOUDSThemes: evidence.names.sorted())
     }
 
     private func relativePath(_ url: URL, to root: URL) -> String {

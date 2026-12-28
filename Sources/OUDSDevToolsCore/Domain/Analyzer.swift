@@ -3,15 +3,18 @@
 // SPDX-FileCopyrightText: Copyright (c) Pierre-Yves Lapersonne
 // ✿✿✿✿ ʕ •ᴥ•ʔ/ ︻デ═一
 
+import Foundation
 import SwiftParser
 import SwiftSyntax
 
 /// Syntax-only review of SwiftUI/OUDS code. No semantic type resolution is performed.
 public struct Analyzer: Sendable {
     public let registry: Registry
+    public let referenceTheme: String?
 
-    public init(registry: Registry) {
+    public init(registry: Registry, referenceTheme: String? = nil) {
         self.registry = registry
+        self.referenceTheme = referenceTheme
     }
 
     public func analyze(source: String, path: String, includeCandidates: Bool = false) -> [Finding] {
@@ -22,7 +25,7 @@ public struct Analyzer: Sendable {
         let visitor = RuleVisitor(
             registry: registry,
             converter: SourceLocationConverter(fileName: path, tree: tree),
-            path: path, includeCandidates: includeCandidates
+            path: path, includeCandidates: includeCandidates, referenceTheme: referenceTheme
         )
         visitor.walk(tree)
         var seen = Set<String>()
@@ -46,26 +49,45 @@ private final class RuleVisitor: SyntaxVisitor {
     let converter: SourceLocationConverter
     let path: String
     let includeCandidates: Bool
+    let ranker: TokenRanker
     var findings: [Finding] = []
 
     init(registry: Registry, converter: SourceLocationConverter,
-         path: String, includeCandidates: Bool) {
+         path: String, includeCandidates: Bool, referenceTheme: String?) {
         self.registry = registry
         self.converter = converter
         self.path = path
         self.includeCandidates = includeCandidates
+        ranker = TokenRanker(registry: registry, referenceTheme: referenceTheme)
         super.init(viewMode: .sourceAccurate)
     }
 
-    private func emit(_ rule: Rule, at node: some SyntaxProtocol, _ message: String, candidates: [String] = []) {
+    private func emit(_ rule: Rule, at node: some SyntaxProtocol, _ message: String,
+                      candidates: [String] = [], matches: [TokenMatch] = []) {
         let location = converter.location(for: node.positionAfterSkippingLeadingTrivia)
+        let names = matches.isEmpty ? candidates : matches.map(\.name)
         findings.append(Finding(rule: rule, path: path, line: location.line, column: location.column,
-                                message: message, candidates: includeCandidates ? candidates : []))
+                                message: message, candidates: includeCandidates ? names : [],
+                                tokenMatches: includeCandidates ? matches : []))
     }
 
-    private func tokens(_ category: String, prefix: String? = nil) -> [String] {
-        guard includeCandidates else { return [] }
-        return Array(registry.tokenNames(in: category, prefix: prefix).prefix(8))
+    private func tokens(_ category: String, prefixes: [String], value: Double?) -> [TokenMatch] {
+        guard includeCandidates, let value else { return [] }
+        return ranker.numeric(value, category: category, prefixes: prefixes)
+    }
+
+    private func colors(_ value: String?, context: String?) -> [TokenMatch] {
+        guard includeCandidates, let value, let context else { return [] }
+        let prefixes: [String]
+        switch context {
+        case "foregroundStyle", "foregroundColor": prefixes = ["content"]
+        case "background": prefixes = ["bg", "surface"]
+        case "fill": prefixes = ["surface"]
+        case "stroke", "border": prefixes = ["border"]
+        case "tint": prefixes = ["action"]
+        default: return []
+        }
+        return ranker.color(value, prefixes: prefixes)
     }
 
     private func components(_ names: [String]) -> [String] {
@@ -92,6 +114,71 @@ private final class RuleVisitor: SyntaxVisitor {
         return false
     }
 
+    private func literalNumber(_ expression: ExprSyntax) -> Double? {
+        let text: String
+        if let integer = expression.as(IntegerLiteralExprSyntax.self) {
+            text = integer.literal.text
+        } else if let float = expression.as(FloatLiteralExprSyntax.self) {
+            text = float.literal.text
+        } else if let prefix = expression.as(PrefixOperatorExprSyntax.self),
+                  let value = literalNumber(prefix.expression) {
+            if prefix.operator.text == "-" { return -value }
+            if prefix.operator.text == "+" { return value }
+            return nil
+        } else {
+            return nil
+        }
+        guard let value = Double(text.replacingOccurrences(of: "_", with: "")), value.isFinite else { return nil }
+        return value
+    }
+
+    private func knownColor(_ expression: ExprSyntax) -> String? {
+        guard isBuiltinColor(expression), let member = expression.as(MemberAccessExprSyntax.self) else { return nil }
+        // Other named SwiftUI colors are system-dependent; never invent their RGB values.
+        switch member.declName.baseName.text {
+        case "black": return "#000000FF"
+        case "white": return "#FFFFFFFF"
+        case "clear": return "#00000000"
+        default: return nil
+        }
+    }
+
+    private func rgbLiteral(_ arguments: LabeledExprListSyntax) -> String? {
+        var channels: [String: Double] = [:]
+        for arg in arguments {
+            guard let label = arg.label?.text else {
+                // SwiftUI Color's default space is sRGB. Never compare Display P3 as sRGB.
+                guard arg.expression.trimmedDescription == ".sRGB" else { return nil }
+                continue
+            }
+            guard ["red", "green", "blue", "white", "opacity"].contains(label),
+                  let value = literalNumber(arg.expression), (0...1).contains(value) else { return nil }
+            channels[label] = value
+        }
+        let rgb: [Double]
+        if let white = channels["white"], channels.count == (channels["opacity"] == nil ? 1 : 2) {
+            rgb = [white, white, white]
+        } else if let red = channels["red"], let green = channels["green"], let blue = channels["blue"],
+                  channels.count == (channels["opacity"] == nil ? 3 : 4) {
+            rgb = [red, green, blue]
+        } else {
+            return nil
+        }
+        return "#" + (rgb + [channels["opacity"] ?? 1]).map { String(format: "%02X", UInt32(($0 * 255).rounded())) }.joined()
+    }
+
+    private func outerColorContext(_ node: FunctionCallExprSyntax) -> String? {
+        var parent = Syntax(node).parent
+        while let ancestor = parent {
+            if let call = ancestor.as(FunctionCallExprSyntax.self) {
+                guard call.calledExpression.is(MemberAccessExprSyntax.self) else { return nil }
+                return name(call.calledExpression)
+            }
+            parent = ancestor.parent
+        }
+        return nil
+    }
+
     private func isBuiltinColor(_ expression: ExprSyntax) -> Bool {
         guard let member = expression.as(MemberAccessExprSyntax.self) else { return false }
         let colors: Set<String> = ["black", "white", "gray", "red", "orange", "yellow", "green", "mint",
@@ -111,36 +198,70 @@ private final class RuleVisitor: SyntaxVisitor {
         func numeric(_ labels: Set<String>) -> Bool {
             args.contains { labels.contains($0.label?.text ?? "") && isNumber($0.expression) }
         }
+        func value(_ label: String) -> Double? {
+            args.filter { ($0.label?.text ?? "") == label }.compactMap { self.literalNumber($0.expression) }.first
+        }
 
         if (called == "padding" && mightBeModifier && numeric([""])) ||
             (["HStack", "VStack", "LazyHStack", "LazyVStack"].contains(called) && isNativeCall(node.calledExpression) && numeric(["spacing"])) ||
             (called == "Spacer" && isNativeCall(node.calledExpression) && numeric(["minLength"])) {
-            let prefix = called == "padding" ? "padding" : nil
-            emit(.spacing, at: site, "Review hard-coded spacing; use a semantic spacing token when appropriate.", candidates: tokens("spaces", prefix: prefix))
+            let prefixes: [String]
+            let input: Double?
+            if called == "padding" {
+                let edge = args.first?.expression.trimmedDescription
+                if [".horizontal", ".leading", ".trailing"].contains(edge ?? "") {
+                    prefixes = ["paddingInline"]
+                } else if [".vertical", ".top", ".bottom"].contains(edge ?? "") {
+                    prefixes = ["paddingBlock"]
+                } else {
+                    prefixes = ["paddingInline", "paddingBlock"]
+                }
+                input = value("")
+            } else if ["HStack", "LazyHStack"].contains(called) {
+                prefixes = ["columnGap"]
+                input = value("spacing")
+            } else if ["VStack", "LazyVStack"].contains(called) {
+                prefixes = ["rowGap"]
+                input = value("spacing")
+            } else {
+                prefixes = ["fixed", "scaled"]
+                input = value("minLength")
+            }
+            emit(.spacing, at: site, "Review hard-coded spacing; use a semantic spacing token when appropriate.",
+                 matches: tokens("spaces", prefixes: prefixes, value: input))
         }
 
         if ["foregroundStyle", "foregroundColor", "background", "tint", "fill", "stroke", "border"].contains(called),
            mightBeModifier, args.contains(where: { isBuiltinColor($0.expression) }) {
-            emit(.color, at: site, "Review a built-in SwiftUI color; choose an OUDS color by semantic intent.", candidates: tokens("colors"))
+            let color = args.compactMap { knownColor($0.expression) }.first
+            emit(.color, at: site, "Review a built-in SwiftUI color; choose an OUDS color by semantic intent.",
+                 matches: colors(color, context: called))
         }
         if called == "Color", isNativeCall(node.calledExpression),
            numeric(["red", "green", "blue", "white", "hue", "saturation", "brightness", "opacity"]) {
-            emit(.color, at: site, "Review a numeric color initializer; choose an OUDS semantic color when appropriate.", candidates: tokens("colors"))
+            emit(.color, at: site, "Review a numeric color initializer; choose an OUDS semantic color when appropriate.",
+                 matches: colors(rgbLiteral(args), context: outerColorContext(node)))
         }
         if ["system", "custom"].contains(called), mightBeModifier, numeric(["size"]) {
-            emit(.typography, at: site, "Review a fixed font size; use an OUDS typography token or component.", candidates: tokens("fonts"))
+            emit(.typography, at: site, "Review a fixed font size; use an OUDS typography token or component.",
+                 matches: tokens("fonts", prefixes: ["size"], value: value("size")))
         }
         if (called == "cornerRadius" && mightBeModifier && numeric([""])) ||
             (called == "RoundedRectangle" && isNativeCall(node.calledExpression) && numeric(["cornerRadius"])) ||
             (called == "border" && mightBeModifier && numeric(["width"])) {
             let prefix = called == "border" ? "width" : "radius"
-            emit(.border, at: site, "Review a hard-coded border width or corner radius.", candidates: tokens("borders", prefix: prefix))
+            let input = value(called == "border" ? "width" : (called == "RoundedRectangle" ? "cornerRadius" : ""))
+            emit(.border, at: site, "Review a hard-coded border width or corner radius.",
+                 matches: tokens("borders", prefixes: [prefix], value: input))
         }
         if called == "opacity", mightBeModifier, numeric([""]) {
-            emit(.opacity, at: site, "Review a hard-coded opacity.", candidates: tokens("opacities"))
+            emit(.opacity, at: site, "Review a hard-coded opacity.",
+                 matches: tokens("opacities", prefixes: [""], value: value("")))
         }
         if called == "shadow", mightBeModifier, numeric(["radius", "x", "y"]) {
-            emit(.elevation, at: site, "Review a hard-coded shadow; consider OUDS elevation tokens.", candidates: tokens("elevations"))
+            // An elevation combines blur, offsets and color. Comparing only the radius
+            // would imply a misleading replacement for the complete effect.
+            emit(.elevation, at: site, "Review a hard-coded shadow; consider OUDS elevation tokens.")
         }
 
         if isNativeCall(node.calledExpression) {

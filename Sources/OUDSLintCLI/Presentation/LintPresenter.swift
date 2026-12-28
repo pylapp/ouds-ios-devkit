@@ -72,7 +72,7 @@ struct LintPresenter {
                 let severity = format == .xcode ? finding.severity.rawValue : catalog.text(finding.severity.rawValue)
                 line("\(path):\(finding.line):\(finding.column): \(severity): [\(finding.rule.rawValue)] \(diagnostics.message(for: finding))")
                 if format == .text && !finding.candidates.isEmpty {
-                    line("  " + catalog.format("Review candidates: %@", finding.candidates.joined(separator: ", ")))
+                    line("  " + catalog.format("Review candidates: %@", finding.displayCandidates.joined(separator: ", ")))
                 }
             }
             if report.versionStatus != .compatible {
@@ -80,6 +80,11 @@ struct LintPresenter {
                                          report.registryVersion, catalog.text(report.versionStatus.rawValue)))
             }
             if format == .text {
+                if let theme = report.referenceTheme {
+                    line(catalog.format("Reference theme: %@", theme))
+                } else if report.versionStatus == .compatible {
+                    line(catalog.text("No stock reference theme resolved; value-ranked token candidates omitted."))
+                }
                 line(catalog.format("%lld Swift files scanned; %lld advisory findings.", Int64(report.filesScanned), Int64(report.warningCount)))
             }
         }

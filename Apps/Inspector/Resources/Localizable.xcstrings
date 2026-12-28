@@ -205,6 +205,23 @@
         }
       }
     },
+    "No stock reference theme resolved; value-ranked token candidates omitted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No stock reference theme resolved; value-ranked token candidates omitted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun thème de référence d’origine identifié ; suggestions de tokens par valeur masquées."
+          }
+        }
+      }
+    },
     "OUDS Inspector": {
       "extractionState": "manual",
       "localizations": {
@@ -218,6 +235,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "OUDS Inspector"
+          }
+        }
+      }
+    },
+    "Reference theme: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reference theme: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thème de référence : %@"
           }
         }
       }

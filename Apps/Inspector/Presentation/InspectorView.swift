@@ -61,7 +61,7 @@ struct InspectorView: View {
                     TableColumn("Review finding") { finding in
                         Text(model.localizedMessage(for: finding))
                             .lineLimit(1)
-                            .help(([model.localizedMessage(for: finding)] + finding.candidates).joined(separator: "\n"))
+                            .help(([model.localizedMessage(for: finding)] + finding.displayCandidates).joined(separator: "\n"))
                     }
                     .width(min: 200, ideal: 360)
                 }
@@ -124,6 +124,13 @@ struct InspectorView: View {
                 .bodyDefaultMedium(theme)
             if report.versionStatus != .compatible {
                 Text("API candidates are hidden because the project version does not match the registry exactly.")
+                    .foregroundStyle(theme.colors.contentMuted)
+                    .bodyDefaultSmall(theme)
+            } else if let referenceTheme = report.referenceTheme {
+                Text("Reference theme: \(referenceTheme)")
+                    .bodyDefaultSmall(theme)
+            } else {
+                Text("No stock reference theme resolved; value-ranked token candidates omitted.")
                     .foregroundStyle(theme.colors.contentMuted)
                     .bodyDefaultSmall(theme)
             }

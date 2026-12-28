@@ -39,7 +39,7 @@ private struct InspectorRepositoryStub: InspectorRepository {
     enum Failure: Error { case export }
 
     static var report: Report {
-        Report(schemaVersion: 1, registryVersion: "4.0.0", detectedOUDSVersions: ["4.0.0"], versionStatus: .compatible,
+        Report(schemaVersion: 2, registryVersion: "4.0.0", detectedOUDSVersions: ["4.0.0"], versionStatus: .compatible,
                filesScanned: 1, findings: [Finding(rule: .nativeButton, path: "sample.swift", line: 1,
                                                    column: 1, message: "Review button", candidates: [])])
     }

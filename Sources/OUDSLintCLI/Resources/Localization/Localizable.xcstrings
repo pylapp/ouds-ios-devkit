@@ -52,6 +52,23 @@
         }
       }
     },
+    "No stock reference theme resolved; value-ranked token candidates omitted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No stock reference theme resolved; value-ranked token candidates omitted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun thème de référence d’origine identifié ; suggestions de tokens par valeur masquées."
+          }
+        }
+      }
+    },
     "OUDS %@ — %lld components, %lld semantic token declarations, %lld themes": {
       "extractionState": "manual",
       "localizations": {
@@ -82,6 +99,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Registre OUDS %1$@ ; compatibilité du projet : %2$@. Suggestions d’API masquées."
+          }
+        }
+      }
+    },
+    "Reference theme: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reference theme: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thème de référence : %@"
           }
         }
       }

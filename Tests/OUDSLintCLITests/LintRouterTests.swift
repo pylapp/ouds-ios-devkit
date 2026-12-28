@@ -106,7 +106,7 @@ private final class RepositoryStub: LintRepository {
         if shouldFail { throw CocoaError(.fileReadNoSuchFile) }
         let finding = Finding(rule: .nativeButton, path: "Sample.swift", line: 2, column: 1,
                               message: "Review native Button usage; an OUDS component may be appropriate.", candidates: ["OUDSButton"])
-        let report = Report(schemaVersion: 1, registryVersion: "4.0.0", detectedOUDSVersions: ["4.0.0"],
+        let report = Report(schemaVersion: 2, registryVersion: "4.0.0", detectedOUDSVersions: ["4.0.0"],
                             versionStatus: .compatible, filesScanned: 1, findings: [finding])
         return LintProjectReview(root: URL(fileURLWithPath: "/review", isDirectory: true), report: report)
     }

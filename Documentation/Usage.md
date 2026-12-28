@@ -19,15 +19,18 @@ discovery are anchored there while explicit inputs resolve from the current
 working directory. Use `--` before explicit inputs that start with a hyphen.
 
 The default text format contains paths, line and column numbers, rule IDs,
-explanations and optional API candidates. JSON produces a deterministic report;
+explanations and optional API candidates, including the compared theme values
+for value-ranked tokens. JSON produces a deterministic report;
 Xcode format emits file/line/column warning diagnostics.
 
 All rules are active. A successful scan returns `0`, regardless of the number
 of findings; usage, configuration or operational failures return `2`.
 There is no rule enablement or severity configuration.
 
-An optional `.ouds-devtools.json` sets the OUDS version and directory exclusions
-for scan scope. Use `--config FILE` to select a configuration explicitly or
+An optional `.ouds-devtools.json` sets the OUDS version, stock reference theme
+and directory exclusions for scan scope. The scanner detects the app theme
+from the scanned Swift files; an explicit theme may supply a missing stock
+reference but cannot override contradictory source evidence. Use `--config FILE` to select a configuration explicitly or
 `--registry FILE` to select a generated registry. See the
 [configuration example and rule reference](Rules.md#configuration) and
 [registry guide](Registry.md).
@@ -61,7 +64,8 @@ enumerate project files or apply automatic fixes.
 ## Dashboard
 
 Inspector obtains access to a user-selected project directory, scans it locally,
-and displays file locations, rule IDs, explanations and optional API candidates.
+and displays file locations, rule IDs, explanations and optional API candidates
+with value comparisons in the finding tooltip.
 Search and rule filters affect only the displayed report, never the scan.
 Inspector reads the same optional project configuration as Lint.
 Reports and directory permissions are not persisted between launches.

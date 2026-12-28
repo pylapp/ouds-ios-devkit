@@ -75,8 +75,12 @@ available under `OUDSDevToolsCore`.
 
 ## Shared analysis engine
 
-The registry lists discoverable API symbols, not automatic substitutions. A small,
-reviewable mapping connects native UI constructs to possible OUDS components.
+The registry lists discoverable API symbols and source-resolved stock token
+values, not automatic substitutions. A small, reviewable mapping connects
+native UI constructs to possible OUDS components. A shared domain ranker
+filters token candidates by semantic use, then compares resolved context
+values only in the app's uniquely detected or explicitly configured stock
+theme; absent or ambiguous values do not produce guessed matches.
 The core parses Swift source using SwiftSyntax/SwiftParser. Every rule applies
 without per-project customization; all findings are advisory warnings. Report
 filters are presentation-only. Project configuration controls scan scope and
@@ -90,8 +94,9 @@ project or inject custom diagnostics into Xcode. The macOS app obtains access to
 a user-selected directory, uses the same scanner and exposes a local report.
 
 Findings include stable rule IDs, severity, relative path, one-based line and
-UTF-8 column, explanation and optional review candidates. Treat candidates as
-advisory. A numeric equality is not enough to determine a semantic token.
+UTF-8 column, explanation and optional review candidates with value-match evidence. Treat
+candidates as advisory. A numeric equality is not enough to determine a
+semantic token.
 
 The initial catalog targets one exact OUDS release. Unsupported or unclear
 project versions must be disclosed, never silently treated as compatible.
