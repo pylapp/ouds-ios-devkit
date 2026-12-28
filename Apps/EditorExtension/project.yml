@@ -16,6 +16,7 @@ targets:
     platform: macOS
     sources:
       - path: Host/OUDSAssistApp.swift
+      - path: ../DocumentationScreenshot.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.ouds.devtools.assist

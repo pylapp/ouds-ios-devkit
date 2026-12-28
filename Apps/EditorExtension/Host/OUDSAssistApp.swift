@@ -18,6 +18,9 @@ struct OUDSAssistApp: App {
             }
             .padding(24)
             .frame(width: 440)
+            #if OUDS_DOCUMENTATION_SCREENSHOTS
+            .task { await DocumentationScreenshot.capture() }
+            #endif
         }
         .windowResizability(.contentSize)
     }

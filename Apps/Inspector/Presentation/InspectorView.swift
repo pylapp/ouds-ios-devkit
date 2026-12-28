@@ -4,6 +4,7 @@
 // ✿✿✿✿ ʕ •ᴥ•ʔ/ ︻デ═一
 
 import SwiftUI
+import Foundation
 import OUDSDevToolsCore
 import OUDSInspectorDomain
 import OUDSComponents
@@ -93,6 +94,21 @@ struct InspectorView: View {
         }
         .padding(theme.spaces.insetLarge)
         .background(theme.colors.bgPrimary)
+        #if OUDS_DOCUMENTATION_SCREENSHOTS
+        .task {
+            if let path = ProcessInfo.processInfo.environment["OUDS_SCREENSHOT_PROJECT"] {
+                model.scan(project: URL(fileURLWithPath: path, isDirectory: true))
+                while model.scanning {
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                }
+                guard model.report != nil else {
+                    DocumentationScreenshot.fail(model.error ?? "Fixture scan did not produce a report.")
+                    return
+                }
+            }
+            await DocumentationScreenshot.capture()
+        }
+        #endif
     }
 
     private func summary(_ report: Report) -> some View {

@@ -1,0 +1,55 @@
+name: Documentation screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/documentation-screenshots.yml"
+
+permissions:
+  contents: read
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.4.app/Contents/Developer
+
+jobs:
+  capture:
+    runs-on: macos-26
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - directory: Apps/EditorExtension
+            scheme: OUDSAssist
+            image: assist
+          - directory: Apps/Inspector
+            scheme: OUDSInspector
+            image: inspector
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Build documentation-only app
+        run: |
+          xcodegen generate --spec "${{ matrix.directory }}/project.yml"
+          xcodebuild -project "${{ matrix.directory }}/${{ matrix.scheme }}.xcodeproj" \
+            -scheme "${{ matrix.scheme }}" -configuration Debug -destination 'platform=macOS' \
+            -derivedDataPath ".build/Documentation" CODE_SIGNING_ALLOWED=NO \
+            'SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG OUDS_DOCUMENTATION_SCREENSHOTS' build
+      - name: Capture the actual application content
+        env:
+          OUDS_SCREENSHOT_PATH: ${{ github.workspace }}/.build/screenshots/${{ matrix.image }}.png
+          OUDS_SCREENSHOT_PROJECT: ${{ github.workspace }}/Tests/Fixtures/AppleProject
+        run: |
+          mkdir -p .build/screenshots
+          app=".build/Documentation/Build/Products/Debug/${{ matrix.scheme }}.app"
+          # Local ad-hoc signature for this CI executable only; no signing secrets.
+          codesign --force --deep --sign - "$app"
+          python3 -c 'import subprocess, sys; subprocess.run([sys.argv[1]], check=True, timeout=90)' "$app/Contents/MacOS/${{ matrix.scheme }}"
+          test -s "$OUDS_SCREENSHOT_PATH"
+          sips -g pixelWidth -g pixelHeight "$OUDS_SCREENSHOT_PATH"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-${{ matrix.image }}
+          path: .build/screenshots/${{ matrix.image }}.png
+          if-no-files-found: error
