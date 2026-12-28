@@ -1,9 +1,10 @@
 # Repository instructions
 
 - Communicate and write source, comments, documentation and Git commit subjects in English.
-- Use small, coherent commits. Work on the default branch when explicitly requested by the maintainer; otherwise follow the repository's contribution workflow.
+- Use small, coherent commits with [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) subjects: `type(optional-scope)!: description` (scope and `!` are optional). Scopes are lowercase ASCII identifiers. Work on the default branch when explicitly requested by the maintainer; otherwise follow the repository's contribution workflow.
+- Enable the versioned Git hooks in local clones with `git config --local core.hooksPath .git-hooks`. The pre-commit hook formats staged Swift files; the commit-msg hook validates Conventional Commit subjects and identity trailers.
 - Every AI-assisted commit must include a final trailer: `Assisted-by: <actual model> (<actual tool>)`. Do not guess or misrepresent the model/tool.
-- Every Swift, Python and Ruby source (including Fastfile, Gemfile and Brewfile) must carry the following exact four-line header. For Python and Ruby, use `#` instead of `//`. Keep SwiftPM's tools-version declaration and executable script shebangs on the required first line, followed immediately by the header.
+- Every Swift, Python, Ruby and shell source (including Fastfile, Gemfile, Brewfile and Git hooks) must carry the following exact four-line header. For Python, Ruby and shell scripts, use `#` instead of `//`. Keep SwiftPM's tools-version declaration and executable script shebangs on the required first line, followed immediately by the header.
 
   ```swift
   // Software: ouds-ios-devtools

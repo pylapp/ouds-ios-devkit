@@ -17,12 +17,37 @@ later, Bundler, Homebrew and Python 3:
 ```sh
 brew bundle --file Brewfile
 bundle install
+git config --local core.hooksPath .git-hooks
 bundle exec fastlane lanes
 ```
 
 The Fastlane gem is pinned; Homebrew installs the current compatible tool
 versions. CI logs the effective versions and publishes the resolved SwiftPM and
 Ruby dependency files with the SBOM.
+
+## Git hooks
+
+Inspired by [OUDS iOS](https://github.com/Orange-OpenSource/ouds-ios/tree/develop/.git-hooks),
+the repository includes two executable hooks under [`.git-hooks`](../.git-hooks).
+Enable them once per local clone using the command in Setup.
+
+- [`pre-commit`](../.git-hooks/pre-commit) runs SwiftFormat with the repository's
+  configuration on staged Swift files. It updates the index without overwriting
+  partially staged or unstaged work, keeps executable permissions and skips
+  deleted files. If SwiftFormat is not installed, it warns and skips formatting;
+  formatter failures abort the commit. The independent Format workflow still
+  enforces formatting in CI.
+- [`commit-msg`](../.git-hooks/commit-msg) checks the
+  [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) subject:
+  `type(optional-scope)!: description`. Scope and breaking-change marker `!`
+  are optional. The types are `feat`, `fix`, `docs`, `style`, `refactor`,
+  `perf`, `test`, `build`, `ci`, `chore` and `revert`; scopes use lowercase
+  ASCII identifiers. Example: `feat(lint): add a review rule`.
+  Identity trailers use their exact casing and the format `Name <email>`.
+  For AI assistance, include `Assisted-by: <actual model> (<actual tool>)`;
+  the hook validates a non-empty value without requiring an email address.
+
+The hooks are local to each clone; cloning does not activate them automatically.
 
 ## GitHub Actions
 
@@ -34,7 +59,7 @@ workflow; a failure in one does not prevent the others from reporting results.
 | --- | --- |
 | [Tests](../.github/workflows/tests.yml) | Swift and Python unit tests, CLI/plugin integration, standalone app builds and registry reproducibility. |
 | [Lint](../.github/workflows/lint.yml) | SwiftLint, source headers and Fastfile syntax. |
-| [Format](../.github/workflows/format.yml) | Read-only SwiftFormat check. |
+| [Format](../.github/workflows/format.yml) | Read-only SwiftFormat check and Git hook tests. |
 | [Localizations](../.github/workflows/swiftpolyglot.yml) | SwiftPolyglot verifies English and French translations in String Catalogs. |
 | [Dead code](../.github/workflows/dead-code.yml) | Advisory Periphery scan of SwiftPM targets. |
 | [SBOM](../.github/workflows/sbom.yml) | SPDX inventory generation, Grype vulnerability scan and artifact upload. |
@@ -52,6 +77,7 @@ GitHub Actions invokes the checks individually.
 | `bundle exec fastlane build` | Build the Swift package and CLI. |
 | `bundle exec fastlane test_unit jobs:2` | Run Swift package unit tests. |
 | `bundle exec fastlane test_registry` | Run Python registry generator unit tests. |
+| `bundle exec fastlane test_hooks` | Test the versioned Git hooks, including real SwiftFormat when installed. |
 | `bundle exec fastlane check_headers` | Verify the mandatory source headers. |
 | `bundle exec fastlane lint` | Strict SwiftLint; fails on reported violations. |
 | `bundle exec fastlane format` | Apply the SwiftFormat baseline to Swift sources. |

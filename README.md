@@ -63,6 +63,12 @@ See each tool's README for setup and usage.
 
 ## 🤝 Contributing
 
+Enable the [versioned Git hooks](Documentation/Quality.md#git-hooks) after cloning:
+
+```sh
+git config --local core.hooksPath .git-hooks
+```
+
 See the [quality guide](Documentation/Quality.md) for individual Fastlane lanes,
 tests, lint, formatting, localizations, dead code and SBOM. Each check has an independent
 GitHub Actions workflow running exclusively on macOS.
