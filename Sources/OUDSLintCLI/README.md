@@ -13,7 +13,6 @@ From the repository root, using Swift 6.0 or newer:
 ```sh
 swift run ouds-lint scan /path/to/your/project
 swift run ouds-lint scan --root /path/to/your/project --format json > report.json
-swift run ouds-lint scan --root /path/to/your/project --strict
 swift run ouds-lint rules
 swift run ouds-lint registry
 ```
@@ -26,9 +25,12 @@ Exit status:
 
 | Code | Meaning |
 | --- | --- |
-| 0 | No errors; warnings are advisory unless strict mode is enabled. |
-| 1 | Policy findings, including warnings in strict mode. |
+| 0 | Successful scan; advisory warnings do not cause failure. |
+| 1 | Findings explicitly configured as errors by the consuming project. |
 | 2 | Usage, configuration or operational failure. |
+
+All rules default to advisory warnings. There is no global strict mode;
+warning-only reports leave the exit status at zero, including in CI.
 
 ## Swift Package Manager integrations
 
@@ -43,7 +45,7 @@ The [command plugin](../../Plugins/OUDSLintCommand) scans the consuming package
 on demand. Run from its root:
 
 ```sh
-swift package plugin ouds-lint --strict
+swift package plugin ouds-lint
 ```
 
 The [build-tool plugin](../../Plugins/OUDSLintBuildTool) validates only the

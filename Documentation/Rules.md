@@ -40,13 +40,15 @@ Create `.ouds-devtools.json` in the project root:
   "oudsVersion": "4.0.0",
   "disabledRules": ["native_link"],
   "severities": {
-    "hardcoded_color": "error"
+    "hardcoded_color": "warning"
   },
   "excludedDirectories": ["Legacy"]
 }
 ```
 
-All fields are optional. If a pinned OUDS version is detected, it must agree
+All fields are optional. Advisory warnings do not fail a scan. A consuming
+project can explicitly configure an individual severity as `error` if needed;
+there is no global warning escalation option. If a pinned OUDS version is detected, it must agree
 with an explicit version. Conflicting or unknown versions disable API candidates,
 but syntax-based review findings still appear.
 

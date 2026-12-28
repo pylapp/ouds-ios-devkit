@@ -32,7 +32,7 @@ and rule precision on real projects remain to be validated. See the [roadmap](RO
 Three macOS tools share `OUDSDevToolsCore`, a SwiftSyntax-based analysis engine
 with a versioned registry of OUDS 4.0.0 components, design tokens and themes.
 Each tool is independently installable; Inspector does not contain Assist.
-Findings are review suggestions, not compliance certification.
+Findings are advisory review suggestions by default, not compliance certification.
 
 ## 🚀 Quick start
 

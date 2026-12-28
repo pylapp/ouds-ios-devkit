@@ -12,6 +12,7 @@
 - [ ] Validate plugin execution and incremental behavior in additional Xcode/SwiftPM toolchains; refine build bookkeeping.
 - [x] Define a versioned JSON report format and CI smoke checks.
 - [ ] Design a baseline/suppression strategy for incremental adoption.
+- [ ] Reintroduce opt-in strict enforcement only after rule validation and baseline support ([issue #7](https://github.com/pylapp/ouds-ios-devtools/issues/7)).
 
 ## Milestone 2 — Developer experience
 - [x] Implement an editor command selecting potential findings (interactive validation pending).
