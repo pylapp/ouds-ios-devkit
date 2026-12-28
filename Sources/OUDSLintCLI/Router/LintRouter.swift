@@ -13,8 +13,6 @@ struct LintRouter {
             switch try parser.parse(arguments) {
             case .help:
                 presenter.showHelp()
-            case .rules:
-                presenter.showRules(useCases.rules())
             case .registry:
                 presenter.showRegistry(try useCases.registry())
             case .scan(let options):

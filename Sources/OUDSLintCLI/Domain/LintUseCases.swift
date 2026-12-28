@@ -37,10 +37,6 @@ struct LintUseCases {
         }
     }
 
-    func rules() -> [Rule] {
-        Rule.allCases
-    }
-
     func registry() throws -> Registry {
         try repository.registry()
     }

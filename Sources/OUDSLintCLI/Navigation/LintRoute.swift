@@ -15,7 +15,6 @@ struct LintScanOptions {
 
 enum LintRoute {
     case help
-    case rules
     case registry
     case scan(LintScanOptions)
 }
@@ -32,7 +31,6 @@ struct LintCommandParser {
         guard let command = arguments.first else { return .help }
         switch command {
         case "--help", "-h", "help": return .help
-        case "rules": return .rules
         case "registry": return .registry
         case "scan":
             if arguments.dropFirst().contains("--help") { return .help }

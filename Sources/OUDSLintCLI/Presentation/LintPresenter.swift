@@ -37,7 +37,6 @@ struct LintPresenter {
         Usage:
           ouds-lint scan [PATH ...] [--root DIRECTORY] [--format text|json|xcode]
                                    [--config FILE] [--registry FILE]
-          ouds-lint rules
           ouds-lint registry
 
         Paths default to the project root. A single directory is inferred as the root.
@@ -46,10 +45,6 @@ struct LintPresenter {
         the current working directory. All findings are advisory warnings.
         Exit codes: 0 successful analysis, 2 usage or operational failure.
         """))
-    }
-
-    func showRules(_ rules: [Rule]) {
-        rules.forEach { line($0.rawValue) }
     }
 
     func showRegistry(_ registry: Registry) {

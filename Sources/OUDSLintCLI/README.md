@@ -23,7 +23,6 @@ from this checkout.
 ```sh
 swift run ouds-lint scan /path/to/your/project
 swift run ouds-lint scan --root /path/to/your/project --format json > report.json
-swift run ouds-lint rules
 ```
 
 ![OUDS Lint advisory diagnostics from macOS CI](../../Documentation/Images/lint-output.png)
