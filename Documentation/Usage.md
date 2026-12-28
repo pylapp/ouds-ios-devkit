@@ -29,8 +29,8 @@ There is no rule enablement or severity configuration.
 An optional `.ouds-devtools.json` sets the OUDS version and directory exclusions
 for scan scope. Use `--config FILE` to select a configuration explicitly or
 `--registry FILE` to select a generated registry. See the
-[example configuration](../.ouds-devtools.example.json),
-[rule reference](Rules.md) and [registry guide](Registry.md).
+[configuration example and rule reference](Rules.md#configuration) and
+[registry guide](Registry.md).
 
 ## SwiftPM plugins
 
