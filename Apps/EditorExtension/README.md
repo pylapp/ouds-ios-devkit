@@ -1,16 +1,12 @@
 # OUDS Assist
 
-Assist is an XcodeKit source editor extension for reviewing the currently open
-Swift file without leaving Xcode. It ships in its own minimal containing app,
-`OUDSAssist.app`, as required by the Apple app-extension distribution model.
-Xcode runs the extension; the containing app only provides installation and
-activation guidance. Neither Inspector nor Lint needs to be installed. Assist
-uses the shared analysis engine without linking the OUDS UI library.
+Review the active Swift file directly in Xcode. Assist is distributed in its
+own minimal containing app; it does not require Lint or Inspector.
 
-## Build and enable
+## 🚀 Setup
 
-Use macOS with Xcode 26.4 or newer and XcodeGen. Both Assist targets have a
-minimum deployment target of macOS 13. From the repository root:
+Requires Xcode 26.4+ (Swift 6.3) on a supported Mac; deployment target macOS 13.
+From the repository root:
 
 ```sh
 brew install xcodegen
@@ -18,39 +14,21 @@ xcodegen generate --spec Apps/EditorExtension/project.yml
 open Apps/EditorExtension/OUDSAssist.xcodeproj
 ```
 
-Select an authorized development team for both targets. Build and run the
-`OUDSAssist` scheme to launch the containing app. Enable OUDS Assist under
-Xcode Source Editor extensions in macOS System Settings, then relaunch Xcode.
-On macOS Sequoia, the setting is under General > Login Items & Extensions;
-on Sonoma, it is under Privacy & Security > Extensions. The exact location
-varies by macOS version.
+Select an authorized development team for both targets and run the
+`OUDSAssist` scheme. Enable OUDS Assist in System Settings under
+**Xcode Source Editor** extensions, then relaunch Xcode.
 
-For debugging, use the `OUDSEditorExtension` scheme and choose Xcode as its host
-if prompted. When a signed distribution is available, users will install only
-`OUDSAssist.app`; the extension is inside its bundle. No Inspector installation
-or source checkout will be required. See [Apple's extension documentation](https://developer.apple.com/documentation/xcodekit/creating-a-source-editor-extension)
-and the [macOS distribution guide](../../Documentation/macOS.md).
+## 🛠️ Usage
 
-## Review the active file
+1. Open a Swift file in Xcode.
+2. In the **Editor** menu, select **Select OUDS Review Findings** from the extension's submenu.
+3. Review the selected lines, including unsaved edits.
 
-1. Open a Swift file in Xcode, including a file with unsaved edits.
-2. In the **Editor** menu, find the extension's submenu and choose
-   **Select OUDS Review Findings**.
-3. Review the selected lines containing potential OUDS adoption gaps.
+Assist only reviews the current editor buffer. It neither changes the source
+nor inspects the full project. Interactive activation still requires Mac validation.
 
-The command parses the active editor buffer and selects complete lines
-containing findings. It leaves source code and, when there are no findings,
-the existing selection unchanged.
+## 📚 Documentation
 
-XcodeKit does not give this extension project-wide context. It cannot
-determine the project's OUDS version, inject inline diagnostics, enumerate
-all project files or apply automatic fixes. For project-wide analysis, use
-[OUDS Lint](../../Sources/OUDSLintCLI/README.md) or
-[Inspector](../Inspector/README.md). Interactive extension activation in Xcode
-requires validation on a Mac.
-
-## Architecture
-
-The source is organized into `Navigation`, `Router`, `Presentation`,
-`Domain` and `Repository` layers. See the [architecture guide](../../Documentation/Architecture.md#client-layers)
-for dependency boundaries and the testing strategy.
+[Activation and distribution](../../Documentation/macOS.md#assist) ·
+[Rules](../../Documentation/Rules.md) ·
+[Architecture](../../Documentation/Architecture.md)

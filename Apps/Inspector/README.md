@@ -1,14 +1,11 @@
 # OUDS Inspector
 
-Inspector is a native macOS application for reviewing design-system adoption
-across a local Swift project. It uses the shared `OUDSDevToolsCore` analysis
-engine and the actual OUDS iOS 4.0.0 library with the Orange theme.
+A standalone macOS dashboard to review OUDS adoption in local Swift projects,
+built with OUDS iOS 4.0.0 and the Orange theme.
 
-## Build and run
+## 🚀 Setup
 
-Use macOS with Xcode 26.4 or newer (Swift 6.3 or newer). The deployment target
-is macOS 13; the build host must support the newer Xcode.
-
+Requires Xcode 26.4+ (Swift 6.3) on a supported Mac; deployment target macOS 13.
 From the repository root:
 
 ```sh
@@ -17,37 +14,21 @@ xcodegen generate --spec Apps/Inspector/project.yml
 open Apps/Inspector/OUDSInspector.xcodeproj
 ```
 
-Select an authorized development team in Xcode and choose a unique bundle
-identifier if needed. Build and run the `OUDSInspector` scheme. Inspector is
-a standalone dashboard; it neither contains nor requires OUDS Assist or Lint.
-See [macOS development and distribution](../../Documentation/macOS.md).
+Select an authorized development team and run the `OUDSInspector` scheme.
+No Lint or Assist installation is required.
 
-## Review a project
+## 🛠️ Usage
 
-1. Choose a local project directory with the system file picker.
-2. Review the counts of scanned files and review findings, and the detected
-   OUDS version.
-3. Search findings, filter the displayed report by rule, and view the file, line,
-   explanation and optional API candidates.
+1. Choose a local project directory.
+2. Review the findings and detected OUDS version.
+3. Search or filter the report by rule.
 4. Export the report as JSON if needed.
 
-Inspector reads the same optional `.ouds-devtools.json` as
-[OUDS Lint](../../Sources/OUDSLintCLI/README.md). All rules remain active; display filters never affect the scan. Code and reports remain local.
+Findings are advisory, not a compliance score. Interactive app validation
+on a Mac is still pending.
 
-## OUDS integration
+## 📚 Documentation
 
-The root view injects `OrangeTheme` via `OUDSThemeableView`. Buttons, headings,
-text input and progress indicators use OUDS components; colors, typography,
-space, size and borders use OUDS tokens. The theme follows light and dark
-appearance. The desktop table, filter pickers, system panels and window
-and column sizing remain native to macOS.
-
-Findings are syntax-based review candidates, not a compliance score. Reports
-and directory permissions are not persisted between launches. Interactive
-visual and sandbox validation on a physical Mac is still required.
-
-## Architecture
-
-The source is organized into `Navigation`, `Router`, `Presentation`,
-`Domain` and `Repository` layers. See the [architecture guide](../../Documentation/Architecture.md#client-layers)
-for dependency boundaries and the testing strategy.
+[Build and distribution](../../Documentation/macOS.md#inspector) ·
+[Rules and configuration](../../Documentation/Rules.md) ·
+[OUDS integration and architecture](../../Documentation/Architecture.md#inspector-ui)

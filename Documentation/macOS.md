@@ -1,9 +1,15 @@
 # Building and distributing the macOS tools
 
 Inspector and Assist have separate XcodeGen specifications, applications and
-bundle identifiers. Build with Xcode 26.4 or newer and install
+bundle identifiers.
+
+## Requirements
+
+Build with Xcode 26.4 or newer and install
 [XcodeGen](https://github.com/yonaskolb/XcodeGen). Both products target macOS 13;
-the build host must support the newer Xcode version.
+the build host must support the newer Xcode version. Lint requires macOS and
+Swift 6.0 or newer. The shared package declares the same deployment minima as
+OUDS iOS 4.0.0: iOS/iPadOS 15, macOS 13, visionOS 1, watchOS 11 and tvOS 16.
 
 ## Inspector
 
@@ -27,8 +33,15 @@ Select an authorized development team for both Assist targets and build the
 `OUDSAssist` scheme. The product is `OUDSAssist.app`, containing
 `Contents/PlugIns/OUDSEditorExtension.appex`. The app provides activation
 instructions; Xcode is the runtime host. Inspector is not involved.
-See the [Assist README](../Apps/EditorExtension/README.md) for activation and
-editor commands. The bundle identifiers in the specifications are development
+Enable OUDS Assist under Xcode Source Editor extensions in System Settings,
+then relaunch Xcode. On macOS Sequoia, the setting is under General > Login
+Items & Extensions; on Sonoma, under Privacy & Security > Extensions. The
+location varies by macOS version. For debugging, run the
+`OUDSEditorExtension` scheme and choose Xcode as its host if prompted.
+See [Apple's extension documentation](https://developer.apple.com/documentation/xcodekit/creating-a-source-editor-extension)
+and the [Assist README](../Apps/EditorExtension/README.md) for editor commands.
+
+The bundle identifiers in the specifications are development
 placeholders; keep the extension identifier prefixed by its containing app's
 identifier if changing them.
 

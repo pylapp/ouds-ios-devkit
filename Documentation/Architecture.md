@@ -95,3 +95,12 @@ advisory. A numeric equality is not enough to determine a semantic token.
 
 The initial catalog targets one exact OUDS release. Unsupported or unclear
 project versions must be disclosed, never silently treated as compatible.
+
+## Inspector UI
+
+The root view injects `OrangeTheme` via `OUDSThemeableView`. Buttons, headings,
+text inputs and progress indicators use OUDS components; colors, typography,
+space, size and borders use OUDS tokens. The theme follows light and dark
+appearance. The desktop table, filter picker, system panels and window and
+column sizing remain native to macOS. Interactive visual and sandbox validation
+on a physical Mac is still required.

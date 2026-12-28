@@ -23,60 +23,50 @@
 
 ## ⚙️ Status
 
-Early development project, not an official Orange release. Builds and tests run
-on macOS in CI. Interactive app and extension validation, signed distribution
-and rule precision on real projects remain to be validated. See the [roadmap](ROADMAP.md).
-
-## ℹ️ About OUDS iOS DevTools
-
-Three macOS tools share `OUDSDevToolsCore`, a SwiftSyntax-based analysis engine
-with a versioned registry of OUDS 4.0.0 components, design tokens and themes.
-Each tool is independently installable; Inspector does not contain Assist.
-All rules are active and findings are non-blocking review suggestions, not compliance certification.
-
-## 🚀 Quick start
-
-- **OUDS Lint:** macOS with Swift 6.0 or newer.
-- **OUDS Assist and Inspector:** macOS 13 or later; Xcode 26.4 or newer
-  (Swift 6.3) to build them, on a host supported by that Xcode version.
-- The package declares the same deployment minima as OUDS iOS 4.0.0:
-  iOS/iPadOS 15, macOS 13, visionOS 1, watchOS 11 and tvOS 16.
-
-From the repository root, try the CLI with `swift run ouds-lint scan /path/to/your/project`.
-Follow each tool's README for setup and usage.
+Early development, not an official Orange release. No release published yet.
+See the [roadmap](ROADMAP.md).
 
 ## 📦 Content
 
 | Tool | Purpose |
 | --- | --- |
 | [OUDS Lint](Sources/OUDSLintCLI/README.md) | Swift package, CLI and SwiftPM plugins for project analysis and CI. |
-| [OUDS Assist](Apps/EditorExtension/README.md) | Standalone Xcode extension (with its own minimal containing app) that detects potential gaps in the active Swift file. |
-| [OUDS Inspector](Apps/Inspector/README.md) | Native macOS dashboard using the OUDS Orange theme, with search, filters and JSON export. |
+| [OUDS Assist](Apps/EditorExtension/README.md) | Xcode extension for reviewing the active Swift file, with its own containing app. |
+| [OUDS Inspector](Apps/Inspector/README.md) | Native macOS dashboard using the OUDS Orange theme. |
+
+The three tools are independent and share a local analysis engine and OUDS 4.0.0
+registry. All rules are active; findings are non-blocking review suggestions.
+
+## 🚀 Quick start
+
+From a repository checkout:
+
+```sh
+swift run ouds-lint scan /path/to/your/project
+```
+
+Lint requires macOS and Swift 6.0+. Assist and Inspector target macOS 13+ and
+build with Xcode 26.4+ (Swift 6.3) on a supported Mac. The shared package uses
+[OUDS iOS 4.0.0 deployment minima](Documentation/macOS.md#requirements).
+
+See each tool's README for setup and usage.
+
+## 📚 Documentation
 
 [Architecture](Documentation/Architecture.md) · [Rules](Documentation/Rules.md) ·
-[Registry](Documentation/Registry.md)
-
-## 🪲 Bugs and feature requests
-
-Report issues and suggest improvements on the [GitHub issue tracker](https://github.com/pylapp/ouds-ios-devtools/issues).
+[Registry](Documentation/Registry.md) · [Usage](Documentation/Usage.md) ·
+[macOS distribution](Documentation/macOS.md)
 
 ## 🤝 Contributing
 
-```sh
-brew bundle
-bundle install
-bundle exec fastlane lanes
-```
-
-Run individual Fastlane lanes as needed; see the [quality guide](Documentation/Quality.md)
-for formatting, lint, tests, dead code, SBOM and vulnerability analysis.
-All GitHub Actions runners use macOS.
+See the [quality guide](Documentation/Quality.md) for individual Fastlane lanes,
+tests, lint, formatting, dead code and SBOM. CI runs exclusively on macOS.
 
 ## 🔒 Data and privacy
 
-Analysis runs locally. Application source is never uploaded or modified by the tools.
+No analyzed application source is uploaded or modified.
 
 ## ⚖️ Copyright and license
 
-The project is under development; no release or project license has been established.
-The OUDS logo and design system come from [OUDS iOS](https://github.com/Orange-OpenSource/ouds-ios).
+Project licensing is not finalized. The OUDS logo and design system come from
+[OUDS iOS](https://github.com/Orange-OpenSource/ouds-ios).
