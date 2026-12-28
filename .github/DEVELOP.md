@@ -200,8 +200,10 @@ Follow [Semantic Versioning](https://semver.org/) and
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) when preparing releases.
 Document user-facing additions, fixes, removals and breaking changes per tool.
 Publish user-facing release notes and artifacts through [GitHub Releases](https://github.com/pylapp/ouds-ios-devkit/releases). See the [roadmap](../ROADMAP.md) for remaining validation work.
-There is no automated release-note or publishing lane. Do not publish, sign or
-notarize release artifacts without maintainer approval.
+The [distribution guide](../Documentation/macOS.md#distribution) describes the
+independent packaging lanes and their validation-only mode. There is no
+automated release-note or publishing lane. Do not publish, sign or notarize
+release artifacts without maintainer approval.
 
 ## Git hooks
 

@@ -50,19 +50,67 @@ identifier if changing them.
 
 ## Distribution
 
-Release each tool independently after validation and maintainer approval:
+Release each tool independently after validation and maintainer approval.
+Each packaging lane builds for Apple silicon (`arm64`) and Intel
+(`x86_64`), verifies the architectures and includes the required licenses.
 
-- Lint: the SwiftPM release tag and an independent CLI archive containing the
-  executable and its SwiftPM resource bundles.
-- Inspector: a signed and notarized macOS app, packaged separately.
-- Assist: its own signed and notarized macOS containing app, packaged separately.
+| Lane | Artifact (in `dist/`) |
+| --- | --- |
+| `package_lint` | `OUDSLint-4.0.0.zip` |
+| `package_assist` | `OUDSAssist-4.0.0.dmg` |
+| `package_inspector` | `OUDSInspector-4.0.0.dmg` |
 
-Use separate downloads for the macOS apps, for example two DMGs.
-Users of either app should not need to install the other. The containing app
-must be distributed with its XcodeKit extension, not as a bare extension
-bundle. See [Apple's app extension programming guide](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/ExtensionCreation.html).
+Each lane also emits a SHA-256 checksum. The CLI archive contains its SwiftPM
+resource bundles; the two DMGs contain separate applications and an
+Applications shortcut. Assist includes its XcodeKit extension, while Inspector
+never includes one.
 
-No signing certificates or notarization secrets are stored in the repository.
-CI compiles the products independently without signing; it does not produce a
-release artifact or substitute for interactive testing on a Mac. Interactive
-activation of Assist and use of Inspector on a physical Mac still require validation.
+### Validation without distribution credentials
+
+From the repository root, using the existing Fastlane installation:
+
+```sh
+bundle exec fastlane package_lint unsigned:true
+bundle exec fastlane package_assist unsigned:true
+bundle exec fastlane package_inspector unsigned:true
+```
+
+These commands create **validation-only** artifacts in `dist/unsigned/` with
+an `-unsigned` suffix. The CLI is ad-hoc signed to permit local smoke testing.
+The DMGs contain unsigned applications. Do not publish these artifacts as
+releases. The [Packaging workflow](../.github/workflows/packaging.yml) exercises
+all three independently on macOS, with no signing credentials or publication.
+It verifies the extracted ZIP and mounts each DMG read-only to validate its
+contents. Physical Mac installation and Xcode extension activation still
+require interactive validation.
+
+### Distribution signing and notarization
+
+The default mode requires the following environment variables and a
+configured Apple Developer account on the build Mac:
+
+| Variable | Purpose |
+| --- | --- |
+| `OUDS_SIGNING_IDENTITY` | Full installed Developer ID Application certificate name |
+| `OUDS_DEVELOPMENT_TEAM` | Apple developer team ID for the two Xcode applications |
+| `OUDS_NOTARY_PROFILE` | Existing `notarytool` keychain profile |
+
+Configure the certificate and profile using your organization's authorized
+process. Do not commit credentials, private keys or signing secrets.
+
+```sh
+bundle exec fastlane package_lint
+bundle exec fastlane package_assist
+bundle exec fastlane package_inspector
+```
+
+The signed lanes build the CLI with hardened runtime, archive and export the
+applications with Xcode using Developer ID, sign the DMGs, require a successful
+Apple notarization, and staple the tickets to the DMGs. ZIP archives do not
+support stapling directly; the notarized command-line executable's ticket
+is available online. A failure prevents a new distribution artifact from being
+written. See [Apple's distribution guide](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution).
+
+After testing the signed artifacts, publish the Git tag `4.0.0` for SwiftPM
+and attach the three independent artifacts, their checksums and the generated
+SBOM to the GitHub release. The lanes do not create tags or publish releases.

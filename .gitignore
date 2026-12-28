@@ -20,3 +20,4 @@ fastlane/README.md
 SBOM.json
 SBOM-vulnerabilities.json
 Apps/ResolvedDependencies/
+dist/

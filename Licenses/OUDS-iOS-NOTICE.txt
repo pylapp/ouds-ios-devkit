@@ -1,0 +1,70 @@
+Parts list under Orange SA Copyright
+Copyright (C) Orange SA
+
+The following parts are proprietary information of Orange.
+You shall not use or display any trade names, trademarks, service marks, products names, illustrations or designs used within the software
+or displayed on this website and owned by Orange SA and its subsidiaries,
+in whole or part of, in any medium, except as required for reasonable and customary use in describing the origin of the software
+and reproducing the content of the NOTICE and DOCUMENTATION files.
+Any use or displaying shall constitute an infringement under intellectual property laws of France and international conventions.
+
+# Illustrations
+
+## OUDS / Core / Components
+
+./OUDS/Core/Components/Sources/_OUDSComponents.docc/Resources/_/ic_folder_categories.png
+
+## OUDS / Core / ThemesContract
+
+./OUDS/Core/ThemesContract/Sources/_ThemesContract.docc/Resources/_/ic_component_intro.png
+./OUDS/Core/ThemesContract/Sources/_ThemesContract.docc/Resources/_/ic_design_token_intro.png
+./OUDS/Core/ThemesContract/Sources/_ThemesContract.docc/Resources/_/ic_module_intro.png
+./OUDS/Core/ThemesContract/Sources/_ThemesContract.docc/Resources/_/ic_theme_intro.png
+./OUDS/Core/ThemesContract/Sources/_ThemesContract.docc/Resources/_/ic_unified_ds.png
+
+## OUDS / Core / Themes / Orange
+
+./OUDS/Core/Themes/Orange/Sources/_OUDSThemesOrange.docc/Resources/_/ic_theme_orange.png
+./OUDS/Core/Themes/Orange/Sources/Resources
+
+## OUDS / Core / Themes / Orange Compact
+
+./OUDS/Core/Themes/OrangeCompact/Sources/_OUDSThemesOrangeCompact.docc/Resources/_/ic_theme_orangecompact.png
+
+## OUDS / Core / Themes / Sosh
+
+./OUDS/Core/Themes/Sosh/Sources/_OUDSThemesSosh.docc/Resources/_/ic_theme_sosh.png
+
+./OUDS/Core/Themes/Sosh/Sources/Resources/Icons.xcassets/
+
+./OUDS/Core/Themes/Sosh/Sources/Resources/Fonts/Sosh-Black.ttf
+./OUDS/Core/Themes/Sosh/Sources/Resources/Fonts/Sosh-Bold.ttf
+./OUDS/Core/Themes/Sosh/Sources/Resources/Fonts/Sosh-Medium.ttf
+./OUDS/Core/Themes/Sosh/Sources/Resources/Fonts/Sosh-Regular.ttf
+./OUDS/Core/Themes/Sosh/Sources/Resources/Fonts/Sosh-Thin.ttf
+
+## OUDS / Core / Themes / Wireframe
+
+./OUDS/Core/Themes/Wireframe/Sources/_OUDSThemesWireframe.docc/Resources/_/ic_theme_wireframe.png
+
+## OUDS / Core / Tokens / Component Tokens
+
+./OUDS/Core/Tokens/ComponentTokens/Sources/_OUDSTokensComponent.docc/Resources/_/ic_design_token_figma_component.png
+
+## OUDS / Core / Tokens / Raw Tokens
+
+./OUDS/Core/Tokens/RawTokens/Sources/_OUDSTokensRaw.docc/Resources/_/ic_design_token_figma_raw.png
+
+## OUDS / Core / Tokens / Semantic Tokens
+
+./OUDS/Core/Tokens/SemanticTokens/Sources/_OUDSTokensSemantic.docc/Resources/_/ic_design_token_figma_semantic.png
+
+## OUDS / Foundations
+
+./OUDS/Foundations/Sources/_OUDSFoundations.docc/Resources/_/ic_layers.png
+
+## OUDS / Modules
+
+./OUDS/Modules/Sources/_OUDSModules.docc/Resources/_/ic_modular.png
+
+End of the parts list under Orange SA Copyright

@@ -28,6 +28,33 @@ lane :build do |options|
   run_at_root.call("swift", "build", "--jobs", jobs.to_s)
 end
 
+# Packaging is independent per tool. Release mode requires signing and
+# notarization credentials; unsigned artifacts are explicitly validation-only.
+package_tool = lambda do |tool, options|
+  jobs = Integer(options.fetch(:jobs, 2))
+  UI.user_error!("jobs must be positive") unless jobs.positive?
+  unsigned = options.fetch(:unsigned, false)
+  UI.user_error!("unsigned must be true or false") unless [true, false, "true", "false"].include?(unsigned)
+  arguments = ["python3", "Scripts/package_release.py", tool, "--jobs", jobs.to_s]
+  arguments << "--unsigned" if unsigned == true || unsigned == "true"
+  run_at_root.call(*arguments)
+end
+
+desc "Package the universal standalone Lint CLI (ZIP)."
+lane :package_lint do |options|
+  package_tool.call("lint", options)
+end
+
+desc "Package universal Assist and its embedded Xcode extension (DMG)."
+lane :package_assist do |options|
+  package_tool.call("assist", options)
+end
+
+desc "Package the universal standalone Inspector application (DMG)."
+lane :package_inspector do |options|
+  package_tool.call("inspector", options)
+end
+
 desc "Run the Swift package unit tests."
 lane :test_unit do |options|
   jobs = Integer(options.fetch(:jobs, 2))
@@ -178,7 +205,7 @@ lane :update_sbom do
   Tempfile.create(["ouds-devtools-sbom", ".json"]) do |temporary|
     temporary.close
     excludes = [
-      "./.git/**", "./.cache/**", "./.build/**", "./.swiftpm/**", "./DerivedData/**",
+      "./.git/**", "./.cache/**", "./.build/**", "./.swiftpm/**", "./DerivedData/**", "./dist/**",
       "./vendor/bundle/**", "./.bundle/**", "./Tests/Fixtures/**", "./Apps/**/*.xcodeproj/**",
       "./SBOM.json", "./SBOM-vulnerabilities.json", "./ouds-ios-devtools-backup.zip"
     ]

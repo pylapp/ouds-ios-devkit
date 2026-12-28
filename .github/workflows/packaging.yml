@@ -1,0 +1,76 @@
+name: Packaging
+
+on:
+  push:
+    paths:
+      - 'Package.swift'
+      - 'Sources/**'
+      - 'Plugins/**'
+      - 'Apps/**'
+      - 'Tests/Fixtures/AppleProject/**'
+      - 'Licenses/**'
+      - 'LICENSE'
+      - 'Gemfile'
+      - 'fastlane/Fastfile'
+      - 'Scripts/package_release.py'
+      - 'Scripts/test_package_release.py'
+      - '.github/workflows/packaging.yml'
+  pull_request:
+    paths:
+      - 'Package.swift'
+      - 'Sources/**'
+      - 'Plugins/**'
+      - 'Apps/**'
+      - 'Tests/Fixtures/AppleProject/**'
+      - 'Licenses/**'
+      - 'LICENSE'
+      - 'Gemfile'
+      - 'fastlane/Fastfile'
+      - 'Scripts/package_release.py'
+      - 'Scripts/test_package_release.py'
+      - '.github/workflows/packaging.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.4.app/Contents/Developer
+  FASTLANE_SKIP_UPDATE_CHECK: "1"
+  FASTLANE_OPT_OUT_USAGE: "1"
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+
+jobs:
+  package:
+    name: Universal ${{ matrix.tool }} (unsigned validation)
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [lint, assist, inspector]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - name: Toolchain
+        run: xcodebuild -version && swift --version && python3 --version
+      - name: Install XcodeGen
+        if: matrix.tool != 'lint'
+        run: brew install xcodegen
+      - name: Verify packaging logic
+        run: python3 -m unittest discover -s Scripts -p "test_package_release.py"
+      - name: Build and verify universal validation artifact
+        run: bundle exec fastlane package_${{ matrix.tool }} unsigned:true jobs:2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.tool }}-unsigned-validation
+          path: dist/unsigned/*
+          if-no-files-found: error
+          retention-days: 7

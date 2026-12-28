@@ -22,6 +22,7 @@
   <a href="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/format.yml"><img src="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/format.yml/badge.svg?branch=main" alt="Format status" /></a>
   <a href="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/dead-code.yml"><img src="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/dead-code.yml/badge.svg?branch=main" alt="Dead code status" /></a>
   <a href="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/swiftpolyglot.yml"><img src="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/swiftpolyglot.yml/badge.svg?branch=main" alt="Localizations status" /></a>
+  <a href="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/packaging.yml"><img src="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/packaging.yml/badge.svg?branch=main" alt="Packaging status" /></a>
   <a href="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/sbom.yml"><img src="https://github.com/pylapp/ouds-ios-devkit/actions/workflows/sbom.yml/badge.svg?branch=main" alt="SBOM status" /></a>
 </p>
 

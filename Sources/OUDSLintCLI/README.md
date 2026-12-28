@@ -40,7 +40,7 @@ The same package-wide scan runs during the build.
 
 ## 🛠️ Standalone CLI
 
-For projects without a Swift package manifest, download the Lint archive from
+For projects without a Swift package manifest, download `OUDSLint-4.0.0.zip` from
 the [4.0.0 release](https://github.com/pylapp/ouds-ios-devkit/releases/tag/4.0.0).
 Extract it and keep the executable alongside its resource bundles. From that
 directory, run:

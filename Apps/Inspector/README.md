@@ -7,8 +7,8 @@ built with OUDS iOS 4.0.0 and the Orange theme.
 
 Requires macOS 13 or newer.
 
-1. Download OUDS Inspector from the [4.0.0 release](https://github.com/pylapp/ouds-ios-devkit/releases/tag/4.0.0).
-2. Move `OUDSInspector.app` to **Applications** and open it.
+1. Download `OUDSInspector-4.0.0.dmg` from the [4.0.0 release](https://github.com/pylapp/ouds-ios-devkit/releases/tag/4.0.0).
+2. Open the DMG, drag `OUDSInspector.app` to **Applications**, and open the installed app.
 
 No Lint, Assist or Xcode installation is required.
 

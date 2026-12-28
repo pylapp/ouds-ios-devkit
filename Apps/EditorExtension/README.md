@@ -7,8 +7,8 @@ own minimal containing app; it does not require Lint or Inspector.
 
 Requires macOS 13 or newer and Xcode.
 
-1. Download OUDS Assist from the [4.0.0 release](https://github.com/pylapp/ouds-ios-devkit/releases/tag/4.0.0).
-2. Move `OUDSAssist.app` to **Applications** and open it once.
+1. Download `OUDSAssist-4.0.0.dmg` from the [4.0.0 release](https://github.com/pylapp/ouds-ios-devkit/releases/tag/4.0.0).
+2. Open the DMG, drag `OUDSAssist.app` to **Applications**, and open the installed app once.
 3. Enable OUDS Assist in System Settings under **Xcode Source Editor**
    extensions, then relaunch Xcode.
 
