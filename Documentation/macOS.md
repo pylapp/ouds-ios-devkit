@@ -51,7 +51,11 @@ identifier if changing them.
 ## Distribution
 
 Release each tool independently after validation and maintainer approval.
-Each packaging lane builds for Apple silicon (`arm64`) and Intel
+Run the packaging lanes locally on a Mac with the appropriate certificates.
+The [Build workflow](../.github/workflows/build.yml) only compiles the three
+tools in Release configuration for Apple silicon and Intel; it does not create
+distribution archives or disk images, or use distribution signing credentials.
+Each local packaging lane builds for Apple silicon (`arm64`) and Intel
 (`x86_64`), verifies the architectures and includes the required licenses.
 
 | Lane | Artifact (in `dist/`) |
@@ -65,7 +69,7 @@ resource bundles; the two DMGs contain separate applications and an
 Applications shortcut. Assist includes its XcodeKit extension, while Inspector
 never includes one.
 
-### Validation without distribution credentials
+### Optional local validation without distribution credentials
 
 From the repository root, using the existing Fastlane installation:
 
@@ -78,11 +82,9 @@ bundle exec fastlane package_inspector unsigned:true
 These commands create **validation-only** artifacts in `dist/unsigned/` with
 an `-unsigned` suffix. The CLI is ad-hoc signed to permit local smoke testing.
 The DMGs contain unsigned applications. Do not publish these artifacts as
-releases. The [Packaging workflow](../.github/workflows/packaging.yml) exercises
-all three independently on macOS, with no signing credentials or publication.
-It verifies the extracted ZIP and mounts each DMG read-only to validate its
-contents. Physical Mac installation and Xcode extension activation still
-require interactive validation.
+releases. The local packaging lanes verify the extracted ZIP and mount each
+DMG read-only to validate its contents. Physical Mac installation and Xcode
+extension activation still require interactive validation.
 
 ### Distribution signing and notarization
 

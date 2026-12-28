@@ -206,12 +206,14 @@ See [Prepare a release](#prepare-a-release) for the distribution procedure.
 ## Prepare a release
 
 Build and distribute each tool independently as a universal macOS artifact
-(Apple silicon and Intel). From the repository root on macOS, with the
-development prerequisites installed:
+(Apple silicon and Intel). Run the following steps from the repository root
+on macOS, with the development prerequisites installed. Packaging, signing and notarization
+take place locally, using maintainer-managed certificates; CI only verifies
+compilation and runs the development quality checks.
 
 1. Prepare the version and release notes, and verify the quality checks.
-2. Validate packaging without distribution credentials by running the desired
-   packaging lanes with `unsigned:true`, for example
+2. Optionally validate packaging locally without distribution credentials by
+   running the desired packaging lanes with `unsigned:true`, for example
    `bundle exec fastlane package_assist unsigned:true`. These validation-only
    artifacts are written to `dist/unsigned/` and must not be published.
 3. With maintainer approval, configure the Developer ID Application certificate,
@@ -278,6 +280,7 @@ Run the relevant lanes separately from the repository root with
 | `package_inspector` | Package the universal standalone Inspector app as a DMG. |
 | `test_unit jobs:2` | Run Swift unit tests. |
 | `test_registry` | Test registry generation. |
+| `test_packaging` | Test local packaging logic without building or signing artifacts. |
 | `test_hooks` | Test the Git hooks. |
 | `check_headers` | Check required source headers. |
 | `lint` | Run SwiftLint in strict mode on DevTools sources. |
@@ -329,13 +332,14 @@ workflows and status badges in the main README:
 - [Localizations](workflows/swiftpolyglot.yml): English and French translations.
 - [Dead code](workflows/dead-code.yml): advisory SwiftPM Periphery scan.
 - [SBOM](workflows/sbom.yml): dependency inventory and vulnerability scan.
-- [Packaging](workflows/packaging.yml): independent universal ZIP and DMG builds
-  in validation-only mode, without distribution credentials or publication.
+- [Build](workflows/build.yml): independent Release compilation for Apple
+  silicon and Intel, without packaging or distribution signing.
 
 Inspect the individual workflow results before considering a change validated.
 The two app-specific Periphery lanes can be run locally. Report explicitly
 which checks could not be run, especially those requiring Xcode or macOS.
-CI does not publish releases.
+CI does not package, distribution-sign, notarize or publish release artifacts; use the local
+Fastlane packaging lanes described in [Prepare a release](#prepare-a-release).
 
 ## Use of GenAI
 

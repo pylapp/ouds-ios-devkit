@@ -57,7 +57,8 @@ workflow; a failure in one does not prevent the others from reporting results.
 
 | Workflow | Scope |
 | --- | --- |
-| [Tests](../.github/workflows/tests.yml) | Swift and Python unit tests, CLI/plugin integration, standalone app builds and registry reproducibility. |
+| [Tests](../.github/workflows/tests.yml) | Swift and Python unit tests (including packaging logic), CLI/plugin integration, standalone app builds and registry reproducibility. |
+| [Build](../.github/workflows/build.yml) | Compile the three independent tools in Release configuration for Apple silicon and Intel without producing distribution artifacts. |
 | [Lint](../.github/workflows/lint.yml) | SwiftLint, source headers and Fastfile syntax. |
 | [Format](../.github/workflows/format.yml) | Read-only SwiftFormat check and Git hook tests. |
 | [Localizations](../.github/workflows/swiftpolyglot.yml) | SwiftPolyglot verifies English and French translations in String Catalogs. |
@@ -66,6 +67,8 @@ workflow; a failure in one does not prevent the others from reporting results.
 
 The [documentation screenshots workflow](../.github/workflows/documentation-screenshots.yml)
 is separate from the quality checks and remains available on demand.
+Distribution packaging, signing and notarization are performed locally using
+the [Fastlane packaging lanes](macOS.md#distribution), not by CI.
 
 ## Lanes
 
@@ -77,6 +80,7 @@ GitHub Actions invokes the checks individually.
 | `bundle exec fastlane build` | Build the Swift package and CLI. |
 | `bundle exec fastlane test_unit jobs:2` | Run Swift package unit tests. |
 | `bundle exec fastlane test_registry` | Run Python registry generator unit tests. |
+| `bundle exec fastlane test_packaging` | Run Python unit tests for packaging logic without credentials or distribution artifacts. |
 | `bundle exec fastlane test_hooks` | Test the versioned Git hooks, including real SwiftFormat when installed. |
 | `bundle exec fastlane check_headers` | Verify the mandatory source headers. |
 | `bundle exec fastlane lint` | Strict SwiftLint; fails on reported violations. |

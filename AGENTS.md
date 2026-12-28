@@ -17,6 +17,7 @@
 
 - Target Apple platforms only. Use macOS runners for every GitHub Actions job, run integration fixtures against the Apple SDK, and avoid portability shims for other operating systems.
 - Build and distribute Lint, Assist and Inspector independently. Assist has its own minimal containing app for the XcodeKit extension; Inspector must never embed it or depend on Assist. Only Inspector links the OUDS UI library.
+- CI verifies compilation and quality checks. Generate distribution ZIPs and DMGs, sign with Developer ID and notarize only on a maintainer's local Mac via Fastlane. Do not configure distribution signing in CI.
 - Keep analyzer functionality in the shared Swift package; clients must not duplicate rules or registry logic.
 - Before the first release, remove superseded APIs and configuration instead of adding backward-compatibility paths or tests.
 - All review rules must be active and advisory. Do not expose per-project rule enablement, disablement, suppression, or severity overrides. Only operational failures may fail a scan. Keep report filters presentation-only; future strict enforcement requires explicit maintainer approval.

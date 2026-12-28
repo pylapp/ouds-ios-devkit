@@ -28,7 +28,7 @@ lane :build do |options|
   run_at_root.call("swift", "build", "--jobs", jobs.to_s)
 end
 
-# Packaging is independent per tool. Release mode requires signing and
+# Local packaging is independent per tool. Release mode requires signing and
 # notarization credentials; unsigned artifacts are explicitly validation-only.
 package_tool = lambda do |tool, options|
   jobs = Integer(options.fetch(:jobs, 2))
@@ -65,6 +65,11 @@ end
 desc "Run the registry generator unit tests."
 lane :test_registry do
   run_at_root.call("python3", "-m", "unittest", "discover", "-s", "Scripts", "-p", "test_registry.py")
+end
+
+desc "Test local release packaging logic without building or signing artifacts."
+lane :test_packaging do
+  run_at_root.call("python3", "-m", "unittest", "discover", "-s", "Scripts", "-p", "test_package_release.py")
 end
 
 desc "Test the repository Git hooks, including real SwiftFormat when installed."

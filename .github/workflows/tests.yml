@@ -31,6 +31,8 @@ jobs:
           bundler-cache: true
       - name: Swift unit tests
         run: bundle exec fastlane test_unit jobs:2
+      - name: Local packaging unit tests (no artifacts or signing)
+        run: bundle exec fastlane test_packaging
       - name: CLI help smoke tests in English and French
         run: |
           LC_ALL=en_US.UTF-8 swift run ouds-lint --help | grep -F 'Usage:'

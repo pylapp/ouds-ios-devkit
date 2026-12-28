@@ -1,0 +1,72 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.4.app/Contents/Developer
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+
+jobs:
+  lint:
+    name: Lint (Release, ${{ matrix.architecture }})
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        architecture: [arm64, x86_64]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: xcodebuild -version && swift --version
+      - name: Compile the CLI
+        env:
+          ARCHITECTURE: ${{ matrix.architecture }}
+        run: |
+          swift build --configuration release --arch "$ARCHITECTURE" --jobs 2 --product ouds-lint
+          binary_directory=$(swift build --configuration release --arch "$ARCHITECTURE" --show-bin-path)
+          lipo "$binary_directory/ouds-lint" -verify_arch "$ARCHITECTURE"
+
+  apps:
+    name: ${{ matrix.scheme }} (Release, universal)
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - directory: Apps/EditorExtension
+            scheme: OUDSAssist
+          - directory: Apps/Inspector
+            scheme: OUDSInspector
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: xcodebuild -version && swift --version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Compile the standalone macOS tool without signing
+        env:
+          PROJECT_DIRECTORY: ${{ matrix.directory }}
+          SCHEME: ${{ matrix.scheme }}
+        run: |
+          xcodegen generate --spec "$PROJECT_DIRECTORY/project.yml"
+          xcodebuild -project "$PROJECT_DIRECTORY/$SCHEME.xcodeproj" -scheme "$SCHEME" \
+            -configuration Release -destination 'generic/platform=macOS' \
+            -derivedDataPath .build/ReleaseBuild -jobs 2 'ARCHS=arm64 x86_64' \
+            ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build
+          app=".build/ReleaseBuild/Build/Products/Release/$SCHEME.app"
+          lipo "$app/Contents/MacOS/$SCHEME" -verify_arch arm64 x86_64
+          if [ "$SCHEME" = OUDSAssist ]; then
+            lipo "$app/Contents/PlugIns/OUDSEditorExtension.appex/Contents/MacOS/OUDSEditorExtension" -verify_arch arm64 x86_64
+          fi
