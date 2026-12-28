@@ -27,6 +27,10 @@ is required.
 3. Search or filter the report by rule.
 4. Export the report as JSON if needed.
 
+![OUDS Inspector analyzing the AppleProject fixture](../../Documentation/Images/inspector.png)
+
+*Actual dashboard content captured on [macOS CI](https://github.com/pylapp/ouds-ios-devtools/actions/runs/52164072793), showing the bundled SwiftUI fixture and the OUDS Orange theme.*
+
 Findings are advisory, not a compliance score. Interactive app validation
 on a Mac is still pending.
 

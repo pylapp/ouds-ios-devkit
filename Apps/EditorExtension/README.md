@@ -25,6 +25,10 @@ open Apps/EditorExtension/OUDSAssist.xcodeproj
 See the [activation guide](../../Documentation/macOS.md#assist) for
 version-specific settings. The containing app does not need to stay open.
 
+![OUDS Assist containing app](../../Documentation/Images/assist.png)
+
+*Actual containing-app content captured on [macOS CI](https://github.com/pylapp/ouds-ios-devtools/actions/runs/52164072793), composited on a light background for readability. The extension command itself runs in Xcode.*
+
 ## 🛠️ Usage
 
 1. Open a Swift file in Xcode.
