@@ -21,6 +21,7 @@
   <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/lint.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/lint.yml/badge.svg?branch=main" alt="Lint status" /></a>
   <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/format.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/format.yml/badge.svg?branch=main" alt="Format status" /></a>
   <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/dead-code.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/dead-code.yml/badge.svg?branch=main" alt="Dead code status" /></a>
+  <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/swiftpolyglot.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/swiftpolyglot.yml/badge.svg?branch=main" alt="Localizations status" /></a>
   <a href="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/sbom.yml"><img src="https://github.com/pylapp/ouds-ios-devtools/actions/workflows/sbom.yml/badge.svg?branch=main" alt="SBOM status" /></a>
 </p>
 
@@ -63,7 +64,7 @@ See each tool's README for setup and usage.
 ## 🤝 Contributing
 
 See the [quality guide](Documentation/Quality.md) for individual Fastlane lanes,
-tests, lint, formatting, dead code and SBOM. Each check has an independent
+tests, lint, formatting, localizations, dead code and SBOM. Each check has an independent
 GitHub Actions workflow running exclusively on macOS.
 
 ## 🔒 Data and privacy

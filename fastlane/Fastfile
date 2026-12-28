@@ -5,7 +5,9 @@
 
 require "fileutils"
 require "json"
+require "open3"
 require "tempfile"
+require "tmpdir"
 
 # Fastlane evaluates this file in its fastlane/ directory. All tools operate
 # from the repository root, even if a lane calls another lane.
@@ -56,6 +58,39 @@ end
 desc "Check SwiftFormat without modifying any files."
 lane :check_format do
   run_at_root.call("swiftformat", *swift_paths, "--config", ".swiftformat", "--lint")
+end
+
+desc "Check English and French String Catalog translations with SwiftPolyglot."
+lane :check_localizables do
+  # Only inspect project catalogs, not dependency checkouts or generated files.
+  output, error, status = Open3.capture3("git", "-C", repository_root, "ls-files",
+                                         "--cached", "--others", "--exclude-standard", "-z", "--", "*.xcstrings")
+  UI.user_error!("Cannot list String Catalogs: #{error}") unless status.success?
+  catalogs = output.split("\0").uniq.select { |path| File.file?(File.join(repository_root, path)) }
+  UI.user_error!("No String Catalogs (.xcstrings) found.") if catalogs.empty?
+
+  Dir.mktmpdir("ouds-swiftpolyglot-") do |temporary_directory|
+    tool = File.join(temporary_directory, "SwiftPolyglot")
+    input = File.join(temporary_directory, "catalogs")
+    catalogs.sort.each do |path|
+      source = File.join(repository_root, path)
+      document = JSON.parse(File.read(source))
+      UI.user_error!("Invalid or empty String Catalog: #{path}") unless document.is_a?(Hash) &&
+        document["strings"].is_a?(Hash) && !document["strings"].empty?
+      destination = File.join(input, path)
+      FileUtils.mkdir_p(File.dirname(destination))
+      FileUtils.cp(source, destination)
+      UI.message("Checking #{path}")
+    end
+
+    run_at_root.call("git", "clone", "--depth", "1", "--branch", "1.1.0",
+                     "https://github.com/appdecostudio/SwiftPolyglot.git", tool)
+    run_at_root.call("swift", "build", "--package-path", tool, "--configuration", "release")
+    Dir.chdir(input) do
+      sh("swift", "run", "--package-path", tool, "--configuration", "release",
+         "swiftpolyglot", "en", "fr", "--error-on-missing")
+    end
+  end
 end
 
 desc "Report potentially unused Swift package declarations with Periphery (advisory findings)."

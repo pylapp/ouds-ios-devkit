@@ -35,6 +35,7 @@ workflow; a failure in one does not prevent the others from reporting results.
 | [Tests](../.github/workflows/tests.yml) | Swift and Python unit tests, CLI/plugin integration, standalone app builds and registry reproducibility. |
 | [Lint](../.github/workflows/lint.yml) | SwiftLint, source headers and Fastfile syntax. |
 | [Format](../.github/workflows/format.yml) | Read-only SwiftFormat check. |
+| [Localizations](../.github/workflows/swiftpolyglot.yml) | SwiftPolyglot verifies English and French translations in String Catalogs. |
 | [Dead code](../.github/workflows/dead-code.yml) | Advisory Periphery scan of SwiftPM targets. |
 | [SBOM](../.github/workflows/sbom.yml) | SPDX inventory generation, Grype vulnerability scan and artifact upload. |
 
@@ -55,6 +56,7 @@ GitHub Actions invokes the checks individually.
 | `bundle exec fastlane lint` | Strict SwiftLint; fails on reported violations. |
 | `bundle exec fastlane format` | Apply the SwiftFormat baseline to Swift sources. |
 | `bundle exec fastlane check_format` | Read-only formatting check; fails on differences. |
+| `bundle exec fastlane check_localizables` | Check English and French String Catalog translations and fail on missing or untranslated entries. |
 | `bundle exec fastlane check_dead_code` | Periphery scan of SwiftPM targets; advisory findings. |
 | `bundle exec fastlane check_dead_code_inspector` | Generate and scan the Inspector project (macOS). |
 | `bundle exec fastlane check_dead_code_assist` | Generate and scan the standalone Assist project (macOS). |
@@ -71,6 +73,23 @@ external consumers and runtime-loaded XcodeKit classes may not be visible to a
 static analysis. Findings are advisory; do not remove code automatically. Tool
 execution failures still fail the lane. The package scan is used in CI; the
 two app-specific scans are available locally and require Xcode.
+
+## Localizations
+
+Like OUDS iOS, DevTools uses [SwiftPolyglot](https://github.com/appdecostudio/SwiftPolyglot)
+1.1.0 to check String Catalogs (`.xcstrings`). Run:
+
+```sh
+bundle exec fastlane check_localizables
+```
+
+All project catalogs must have explicit, translated entries for English (`en`)
+and French (`fr`). The lane clones the pinned tool into a temporary directory,
+builds it with Swift, and checks only tracked or non-ignored project catalogs.
+Dependency checkouts and generated resources are excluded. The check fails if
+no catalog is found, or if a catalog is invalid, empty, missing a translation
+or contains an untranslated entry. SwiftPolyglot checks translation completeness,
+not translation quality or whether every source string is localized.
 
 ## SBOM
 
