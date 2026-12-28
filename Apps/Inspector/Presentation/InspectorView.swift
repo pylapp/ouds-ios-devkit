@@ -25,15 +25,15 @@ struct InspectorView: View {
         VStack(alignment: .leading, spacing: theme.spaces.rowGapMedium) {
             HStack(alignment: .center, spacing: theme.spaces.columnGapSmall) {
                 VStack(alignment: .leading, spacing: theme.spaces.rowGapXsmall) {
-                    OUDSHeading(text: "OUDS Inspector", size: .large)
-                    Text(model.folder?.lastPathComponent ?? "Review design-system adoption in a local project.")
+                    OUDSHeading(text: String(localized: "OUDS Inspector"), size: .large)
+                    Text(model.folder?.lastPathComponent ?? String(localized: "Review design-system adoption in a local project."))
                         .bodyDefaultMedium(theme)
                         .foregroundStyle(theme.colors.contentMuted)
                 }
                 Spacer()
-                OUDSButton(text: "Export JSON", action: { router.handle(.exportReport, model: model) })
+                OUDSButton(text: String(localized: "Export JSON"), action: { router.handle(.exportReport, model: model) })
                     .disabled(model.report == nil || model.scanning)
-                OUDSButton(text: "Choose project…", appearance: .brand, action: { router.handle(.chooseProject, model: model) })
+                OUDSButton(text: String(localized: "Choose project…"), appearance: .brand, action: { router.handle(.chooseProject, model: model) })
                     .keyboardShortcut("o")
                     .disabled(model.scanning)
             }
@@ -42,7 +42,7 @@ struct InspectorView: View {
                 Spacer()
                 HStack {
                     Spacer()
-                    OUDSCircularProgressIndicator(helperText: "Analyzing Swift files…")
+                    OUDSCircularProgressIndicator(helperText: String(localized: "Analyzing Swift files…"))
                     Spacer()
                 }
                 Spacer()
@@ -51,7 +51,7 @@ struct InspectorView: View {
                 filters
                 Table(model.filteredFindings) {
                     TableColumn("File") { finding in
-                        Text("\(finding.path):\(finding.line):\(finding.column)")
+                        Text(verbatim: "\(finding.path):\(finding.line):\(finding.column)")
                             .lineLimit(1)
                             .help(finding.path)
                     }
@@ -79,7 +79,7 @@ struct InspectorView: View {
                         .font(.system(size: theme.sizes.iconWithHeadingLargeSizeLargeTablet))
                         .accessibilityHidden(true)
                         .foregroundStyle(theme.colors.contentMuted)
-                    OUDSHeading(text: "Choose a local project", size: .medium, hasMarker: false)
+                    OUDSHeading(text: String(localized: "Choose a local project"), size: .medium, hasMarker: false)
                     Text("Inspect Swift source for potential OUDS adoption gaps.")
                         .bodyDefaultMedium(theme)
                         .foregroundStyle(theme.colors.contentMuted)
@@ -114,16 +114,27 @@ struct InspectorView: View {
     private func summary(_ report: Report) -> some View {
         VStack(alignment: .leading, spacing: theme.spaces.rowGapSmall) {
             HStack(spacing: theme.spaces.columnGapSmall) {
-                metric("Swift files", value: report.filesScanned)
-                metric("Review findings", value: report.warningCount)
+                metric(String(localized: "Swift files"), value: report.filesScanned)
+                metric(String(localized: "Review findings"), value: report.warningCount)
             }
-            Text("Registry: \(report.registryVersion) · Project versions: \(report.detectedOUDSVersions.isEmpty ? "Unknown" : report.detectedOUDSVersions.joined(separator: ", ")) · \(report.versionStatus.rawValue.capitalized)")
+            let versions = report.detectedOUDSVersions.isEmpty
+                ? String(localized: "Unknown")
+                : report.detectedOUDSVersions.joined(separator: ", ")
+            Text("Registry: \(report.registryVersion) · Project versions: \(versions) · \(versionLabel(report.versionStatus))")
                 .bodyDefaultMedium(theme)
             if report.versionStatus != .compatible {
                 Text("API candidates are hidden because the project version does not match the registry exactly.")
                     .foregroundStyle(theme.colors.contentMuted)
                     .bodyDefaultSmall(theme)
             }
+        }
+    }
+
+    private func versionLabel(_ status: VersionStatus) -> String {
+        switch status {
+        case .compatible: return String(localized: "Compatible")
+        case .unknown: return String(localized: "Unknown")
+        case .mismatch: return String(localized: "Mismatch")
         }
     }
 
@@ -139,7 +150,7 @@ struct InspectorView: View {
 
     private var filters: some View {
         HStack(spacing: theme.spaces.columnGapSmall) {
-            OUDSTextInput(label: "Search findings", text: $model.query)
+            OUDSTextInput(label: String(localized: "Search findings"), text: $model.query)
             Picker("Rule", selection: $model.ruleFilter) {
                 Text("All rules").tag("all")
                 ForEach(Rule.allCases, id: \.rawValue) { Text($0.rawValue).tag($0.rawValue) }

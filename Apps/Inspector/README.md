@@ -34,6 +34,8 @@ is required.
 Findings are advisory, not a compliance score. Interactive app validation
 on a Mac is still pending.
 
+The dashboard interface supports English and French. Rule IDs, reported source paths and analyzer diagnostic messages remain in English or unchanged.
+
 ## 📚 Documentation
 
 [Build and distribution](../../Documentation/macOS.md#inspector) ·

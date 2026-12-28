@@ -24,7 +24,7 @@ struct SystemInspectorNavigator: InspectorNavigating {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "Analyze"
+        panel.prompt = String(localized: "Analyze")
         return panel.runModal() == .OK ? panel.url : nil
     }
 

@@ -72,6 +72,9 @@ jobs:
             -derivedDataPath .build/Inspector CODE_SIGNING_ALLOWED=NO build
           app=.build/Inspector/Build/Products/Debug/OUDSInspector.app
           test -d "$app"
+          for language in en fr; do
+            test -s "$app/Contents/Resources/$language.lproj/Localizable.strings"
+          done
           test -z "$(find "$app" -name '*.appex' -print -quit)"
   assist:
     runs-on: macos-26
@@ -91,6 +94,9 @@ jobs:
           app=.build/Assist/Build/Products/Debug/OUDSAssist.app
           extension="$app/Contents/PlugIns/OUDSEditorExtension.appex"
           test -d "$extension"
+          for language in en fr; do
+            test -s "$app/Contents/Resources/$language.lproj/Localizable.strings"
+          done
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = org.ouds.devtools.assist
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$extension/Contents/Info.plist")" = org.ouds.devtools.assist.editor
           test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$extension/Contents/Info.plist")" = com.apple.dt.Xcode.extension.source-editor

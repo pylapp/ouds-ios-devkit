@@ -19,6 +19,8 @@ targets:
     platform: macOS
     sources:
       - path: OUDSInspectorApp.swift
+      - path: Resources
+        buildPhase: resources
       - path: ../DocumentationScreenshot.swift
       - path: Navigation
       - path: Presentation

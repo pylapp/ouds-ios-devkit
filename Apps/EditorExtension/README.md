@@ -38,6 +38,8 @@ version-specific settings. The containing app does not need to stay open.
 Assist only reviews the current editor buffer. It neither changes the source
 nor inspects the full project. Interactive activation still requires Mac validation.
 
+The containing app supports English and French; the Xcode command name stays in English.
+
 ## 📚 Documentation
 
 [Activation and distribution](../../Documentation/macOS.md#assist) ·

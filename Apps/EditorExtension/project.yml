@@ -16,6 +16,8 @@ targets:
     platform: macOS
     sources:
       - path: Host/OUDSAssistApp.swift
+      - path: Host/Resources
+        buildPhase: resources
       - path: ../DocumentationScreenshot.swift
     settings:
       base:

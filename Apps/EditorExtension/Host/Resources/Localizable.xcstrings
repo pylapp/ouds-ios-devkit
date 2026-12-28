@@ -1,0 +1,74 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Enable OUDS Assist under Xcode Source Editor extensions in System Settings, then relaunch Xcode.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable OUDS Assist under Xcode Source Editor extensions in System Settings, then relaunch Xcode."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez OUDS Assist dans les extensions de l’éditeur de code Xcode des Réglages Système, puis relancez Xcode."
+          }
+        }
+      }
+    },
+    "OUDS Assist": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OUDS Assist"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OUDS Assist"
+          }
+        }
+      }
+    },
+    "Open a Swift file and choose Select OUDS Review Findings from the Editor menu.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open a Swift file and choose Select OUDS Review Findings from the Editor menu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez un fichier Swift et sélectionnez « Select OUDS Review Findings » dans le menu Editor."
+          }
+        }
+      }
+    },
+    "Review OUDS adoption directly in Xcode.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review OUDS adoption directly in Xcode."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez l’adoption d’OUDS directement dans Xcode."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
