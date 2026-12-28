@@ -11,6 +11,7 @@ It follows the approach of the
 - [Run tests](#run-tests)
 - [Developer Certificate of Origin](#developer-certificate-of-origin)
 - [Commits, changelog, release notes and versioning](#commits-changelog-release-notes-and-versioning)
+- [Prepare a release](#prepare-a-release)
 - [Git hooks](#git-hooks)
 - [Fastlane and quality checks](#fastlane-and-quality-checks)
 - [Update dependencies and the OUDS registry](#update-dependencies-and-the-ouds-registry)
@@ -200,9 +201,46 @@ Follow [Semantic Versioning](https://semver.org/) and
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) when preparing releases.
 Document user-facing additions, fixes, removals and breaking changes per tool.
 Publish user-facing release notes and artifacts through [GitHub Releases](https://github.com/pylapp/ouds-ios-devkit/releases). See the [roadmap](../ROADMAP.md) for remaining validation work.
-The [distribution guide](../Documentation/macOS.md#distribution) describes the
-independent packaging lanes and their validation-only mode. There is no
-automated release-note or publishing lane. Do not publish, sign or notarize
+See [Prepare a release](#prepare-a-release) for the distribution procedure.
+
+## Prepare a release
+
+Build and distribute each tool independently as a universal macOS artifact
+(Apple silicon and Intel). From the repository root on macOS, with the
+development prerequisites installed:
+
+1. Prepare the version and release notes, and verify the quality checks.
+2. Validate packaging without distribution credentials by running the desired
+   packaging lanes with `unsigned:true`, for example
+   `bundle exec fastlane package_assist unsigned:true`. These validation-only
+   artifacts are written to `dist/unsigned/` and must not be published.
+3. With maintainer approval, configure the Developer ID Application certificate,
+   development team and notarization keychain profile. Follow the
+   [distribution guide](../Documentation/macOS.md#distribution) for the required
+   environment variables, signing and notarization instructions. Never commit
+   signing credentials.
+4. Build the signed release artifacts and generate the SBOM:
+
+   ```sh
+   bundle exec fastlane package_lint
+   bundle exec fastlane package_assist
+   bundle exec fastlane package_inspector
+   bundle exec fastlane update_sbom
+   bundle exec fastlane check_vulnerabilities fail_on:high
+   ```
+
+5. Test the signed artifacts, including installation and Xcode extension
+   activation. Publish the approved version tag (for example `4.0.0`) for
+   SwiftPM and attach the three packages, their generated SHA-256 checksums
+   and the SBOM to the GitHub release. For version 4.0.0:
+
+   - `dist/OUDSLint-4.0.0.zip`
+   - `dist/OUDSAssist-4.0.0.dmg`
+   - `dist/OUDSInspector-4.0.0.dmg`
+   - `SBOM.json`
+
+The packaging lanes sign and notarize the distribution artifacts by default;
+they do not create tags or publish releases. Do not publish, sign or notarize
 release artifacts without maintainer approval.
 
 ## Git hooks
@@ -235,6 +273,9 @@ Run the relevant lanes separately from the repository root with
 | Lane | Purpose |
 | --- | --- |
 | `build` | Build the shared Swift package and CLI. |
+| `package_lint` | Package the universal standalone CLI as a ZIP. |
+| `package_assist` | Package the universal Assist app and Xcode extension as a DMG. |
+| `package_inspector` | Package the universal standalone Inspector app as a DMG. |
 | `test_unit jobs:2` | Run Swift unit tests. |
 | `test_registry` | Test registry generation. |
 | `test_hooks` | Test the Git hooks. |
@@ -288,6 +329,8 @@ workflows and status badges in the main README:
 - [Localizations](workflows/swiftpolyglot.yml): English and French translations.
 - [Dead code](workflows/dead-code.yml): advisory SwiftPM Periphery scan.
 - [SBOM](workflows/sbom.yml): dependency inventory and vulnerability scan.
+- [Packaging](workflows/packaging.yml): independent universal ZIP and DMG builds
+  in validation-only mode, without distribution credentials or publication.
 
 Inspect the individual workflow results before considering a change validated.
 The two app-specific Periphery lanes can be run locally. Report explicitly
