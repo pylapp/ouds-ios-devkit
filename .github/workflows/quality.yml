@@ -73,6 +73,6 @@ jobs:
             SBOM-vulnerabilities.json
             Gemfile.lock
             Package.resolved
-            Apps/ResolvedDependencies/Package.resolved
+            Apps/ResolvedDependencies/*/Package.resolved
           if-no-files-found: warn
           retention-days: 14

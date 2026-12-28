@@ -1,0 +1,53 @@
+name: OUDSInspector
+options:
+  deploymentTarget:
+    macOS: "13.0"
+packages:
+  DevTools:
+    path: ../..
+  OUDS:
+    url: https://github.com/Orange-OpenSource/ouds-ios.git
+    exactVersion: 4.0.0
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  OUDSInspector:
+    type: application
+    platform: macOS
+    sources:
+      - path: OUDSInspectorApp.swift
+      - path: Navigation
+      - path: Presentation
+      - path: Repository
+      - path: Router
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.ouds.devtools.inspector
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+    entitlements:
+      path: Inspector.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-write: true
+    dependencies:
+      - package: DevTools
+        product: OUDSDevToolsCore
+      - package: DevTools
+        product: OUDSInspectorDomain
+      - package: OUDS
+        product: OUDSComponents
+      - package: OUDS
+        product: OUDSThemesOrange
+      - package: OUDS
+        product: OUDSThemesContract
+schemes:
+  OUDSInspector:
+    build:
+      targets:
+        OUDSInspector: all
+    run:
+      config: Debug

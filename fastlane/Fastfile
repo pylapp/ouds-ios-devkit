@@ -63,39 +63,44 @@ lane :check_dead_code do
   run_at_root.call("periphery", "scan", "--relative-results", "--format", "xcode", "--clean-build")
 end
 
-desc "Report potentially unused Inspector and Xcode extension declarations (macOS, XcodeGen)."
-lane :check_dead_code_app do
-  run_at_root.call("xcodegen", "generate", "--spec", "Apps/project.yml")
-  run_at_root.call("periphery", "scan", "--project", "Apps/OUDSInspector.xcodeproj",
+desc "Report potentially unused Inspector declarations (macOS, XcodeGen)."
+lane :check_dead_code_inspector do
+  run_at_root.call("xcodegen", "generate", "--spec", "Apps/Inspector/project.yml")
+  run_at_root.call("periphery", "scan", "--project", "Apps/Inspector/OUDSInspector.xcodeproj",
                    "--schemes", "OUDSInspector", "--relative-results", "--format", "xcode",
                    "--clean-build", "--", "CODE_SIGNING_ALLOWED=NO")
 end
 
-desc "Resolve package and Inspector dependencies and generate the SPDX JSON software bill of materials with Syft."
-lane :update_sbom do
-  run_at_root.call("swift", "package", "resolve")
-  UI.user_error!("Package.resolved was not generated") unless File.file?(File.join(repository_root, "Package.resolved"))
+desc "Report potentially unused Assist host and editor extension declarations (macOS, XcodeGen)."
+lane :check_dead_code_assist do
+  run_at_root.call("xcodegen", "generate", "--spec", "Apps/EditorExtension/project.yml")
+  run_at_root.call("periphery", "scan", "--project", "Apps/EditorExtension/OUDSAssist.xcodeproj",
+                   "--schemes", "OUDSAssist", "--relative-results", "--format", "xcode",
+                   "--clean-build", "--", "CODE_SIGNING_ALLOWED=NO")
+end
 
-  # The Apple-only OUDS UI is intentionally not a dependency of the root package.
-  # Resolve the Xcode workspace separately and include its actual lockfile.
-  run_at_root.call("xcodegen", "generate", "--spec", "Apps/project.yml")
-  source_packages = File.join(repository_root, ".build/Inspector/SourcePackages")
+# Resolve each independent Xcode project and export its actual dependency pins.
+resolve_app_inventory = lambda do |directory, name, inventory_name|
+  spec = File.join(directory, "project.yml")
+  project = File.join(directory, "#{name}.xcodeproj")
+  derived_data = File.join(".build", inventory_name)
+  source_packages = File.join(repository_root, derived_data, "SourcePackages")
+  run_at_root.call("xcodegen", "generate", "--spec", spec)
   run_at_root.call("xcodebuild", "-resolvePackageDependencies",
-                   "-project", "Apps/OUDSInspector.xcodeproj", "-scheme", "OUDSInspector",
-                   "-derivedDataPath", ".build/Inspector",
+                   "-project", project, "-scheme", name,
+                   "-derivedDataPath", derived_data,
                    "-clonedSourcePackagesDirPath", source_packages)
 
   # Command-line Xcode builds may resolve a graph without persisting a shared
-  # workspace lockfile. In that case export the actual SwiftPM checkout state
-  # in Package.resolved v2 format for Syft, rather than inventing package pins.
-  workspace_lock = File.join(repository_root, "Apps/OUDSInspector.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved")
-  inventory_lock = File.join(repository_root, "Apps/ResolvedDependencies/Package.resolved")
+  # workspace lockfile. Export the actual SwiftPM checkout state in that case.
+  workspace_lock = File.join(repository_root, project, "project.xcworkspace/xcshareddata/swiftpm/Package.resolved")
+  inventory_lock = File.join(repository_root, "Apps/ResolvedDependencies", inventory_name, "Package.resolved")
   FileUtils.mkdir_p(File.dirname(inventory_lock))
   if File.file?(workspace_lock)
     FileUtils.cp(workspace_lock, inventory_lock)
   else
     workspace_state = File.join(source_packages, "workspace-state.json")
-    UI.user_error!("Xcode did not persist its resolved dependency graph") unless File.file?(workspace_state)
+    UI.user_error!("Xcode did not persist the resolved dependency graph for #{name}") unless File.file?(workspace_state)
     state = JSON.parse(File.read(workspace_state))
     pins = state.fetch("object").fetch("dependencies").filter_map do |dependency|
       reference = dependency.fetch("packageRef")
@@ -112,8 +117,21 @@ lane :update_sbom do
     end
     File.write(inventory_lock, JSON.pretty_generate({ "pins" => pins, "version" => 2 }) + "\n")
   end
-  app_pins = JSON.parse(File.read(inventory_lock)).fetch("pins")
-  UI.user_error!("Inspector resolution is missing OUDS iOS") unless app_pins.any? { |pin| pin["identity"] == "ouds-ios" }
+  JSON.parse(File.read(inventory_lock)).fetch("pins")
+end
+
+desc "Resolve all three tools' dependencies and generate the SPDX JSON software bill of materials with Syft."
+lane :update_sbom do
+  run_at_root.call("swift", "package", "resolve")
+  UI.user_error!("Package.resolved was not generated") unless File.file?(File.join(repository_root, "Package.resolved"))
+
+  # The OUDS UI library belongs only to Inspector. Assist shares the analyzer
+  # but has its own Xcode project and must not pull in the OUDS UI library.
+  inspector_pins = resolve_app_inventory.call("Apps/Inspector", "OUDSInspector", "Inspector")
+  assist_pins = resolve_app_inventory.call("Apps/EditorExtension", "OUDSAssist", "Assist")
+  UI.user_error!("Inspector resolution is missing OUDS iOS") unless inspector_pins.any? { |pin| pin["identity"] == "ouds-ios" }
+  UI.user_error!("Assist must not depend on the OUDS UI library") if assist_pins.any? { |pin| pin["identity"] == "ouds-ios" }
+  UI.user_error!("Assist resolution is missing SwiftSyntax") unless assist_pins.any? { |pin| pin["identity"] == "swift-syntax" }
 
   # Generate to a temporary file outside the scanned tree. Preserve the previous
   # SBOM if cataloging fails or the resulting document is not a valid inventory.
@@ -121,7 +139,7 @@ lane :update_sbom do
     temporary.close
     excludes = [
       "./.git/**", "./.cache/**", "./.build/**", "./.swiftpm/**", "./DerivedData/**",
-      "./vendor/bundle/**", "./.bundle/**", "./Tests/Fixtures/**", "./Apps/*.xcodeproj/**",
+      "./vendor/bundle/**", "./.bundle/**", "./Tests/Fixtures/**", "./Apps/**/*.xcodeproj/**",
       "./SBOM.json", "./SBOM-vulnerabilities.json", "./ouds-ios-devtools-backup.zip"
     ]
     arguments = excludes.flat_map { |glob| ["--exclude", glob] }

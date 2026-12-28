@@ -57,7 +57,7 @@ jobs:
           set -o pipefail
           swift build --package-path Tests/Fixtures/AppleProject --jobs 2 2>&1 | tee .build/plugin-build.log
           test -n "$(find Tests/Fixtures/AppleProject/.build -name ouds-lint.stamp -type f -print -quit)"
-  macos:
+  inspector:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
@@ -65,16 +65,37 @@ jobs:
         run: xcodebuild -version && swift --version
       - name: Install XcodeGen
         run: brew install xcodegen
-      - name: Generate the project
-        run: xcodegen generate --spec Apps/project.yml
-      - name: Build app and embedded extension without signing
+      - name: Generate the Inspector project
+        run: xcodegen generate --spec Apps/Inspector/project.yml
+      - name: Build standalone Inspector without signing
         run: |
-          xcodebuild -project Apps/OUDSInspector.xcodeproj -scheme OUDSInspector \
+          xcodebuild -project Apps/Inspector/OUDSInspector.xcodeproj -scheme OUDSInspector \
             -configuration Debug -destination 'platform=macOS' \
             -derivedDataPath .build/Inspector CODE_SIGNING_ALLOWED=NO build
           app=.build/Inspector/Build/Products/Debug/OUDSInspector.app
+          test -d "$app"
+          test -z "$(find "$app" -name '*.appex' -print -quit)"
+  assist:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: xcodebuild -version && swift --version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate the Assist project
+        run: xcodegen generate --spec Apps/EditorExtension/project.yml
+      - name: Build standalone Assist host and editor extension without signing
+        run: |
+          xcodebuild -project Apps/EditorExtension/OUDSAssist.xcodeproj -scheme OUDSAssist \
+            -configuration Debug -destination 'platform=macOS' \
+            -derivedDataPath .build/Assist CODE_SIGNING_ALLOWED=NO build
+          app=.build/Assist/Build/Products/Debug/OUDSAssist.app
           extension="$app/Contents/PlugIns/OUDSEditorExtension.appex"
           test -d "$extension"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = org.ouds.devtools.assist
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$extension/Contents/Info.plist")" = org.ouds.devtools.assist.editor
+          test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$extension/Contents/Info.plist")" = com.apple.dt.Xcode.extension.source-editor
           for key in CFBundleShortVersionString CFBundleVersion; do
             parent=$(/usr/libexec/PlistBuddy -c "Print :$key" "$app/Contents/Info.plist")
             child=$(/usr/libexec/PlistBuddy -c "Print :$key" "$extension/Contents/Info.plist")

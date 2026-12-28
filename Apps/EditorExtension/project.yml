@@ -1,46 +1,32 @@
-name: OUDSInspector
+name: OUDSAssist
 options:
   deploymentTarget:
     macOS: "13.0"
 packages:
   DevTools:
-    path: ..
-  OUDS:
-    url: https://github.com/Orange-OpenSource/ouds-ios.git
-    exactVersion: 4.0.0
+    path: ../..
 settings:
   base:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
-  OUDSInspector:
+  OUDSAssist:
     type: application
     platform: macOS
     sources:
-      - path: Inspector
-        excludes: [README.md, "Domain/**"]
+      - path: Host/OUDSAssistApp.swift
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: org.ouds.devtools.inspector
+        PRODUCT_BUNDLE_IDENTIFIER: org.ouds.devtools.assist
+        INFOPLIST_KEY_CFBundleDisplayName: OUDS Assist
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_STYLE: Automatic
     entitlements:
-      path: Inspector/Inspector.entitlements
+      path: Host/AssistHost.entitlements
       properties:
         com.apple.security.app-sandbox: true
-        com.apple.security.files.user-selected.read-write: true
     dependencies:
-      - package: DevTools
-        product: OUDSDevToolsCore
-      - package: DevTools
-        product: OUDSInspectorDomain
-      - package: OUDS
-        product: OUDSComponents
-      - package: OUDS
-        product: OUDSThemesOrange
-      - package: OUDS
-        product: OUDSThemesContract
       - target: OUDSEditorExtension
         embed: true
         link: false
@@ -48,11 +34,16 @@ targets:
     type: xcode-extension
     platform: macOS
     sources:
-      - path: EditorExtension
-        excludes: [README.md, "Domain/**"]
+      - path: SourceEditorExtension.swift
+      - path: SelectFindingsCommand.swift
+      - path: Navigation
+      - path: Presentation
+      - path: Repository
+      - path: Router
     info:
-      path: EditorExtension/Info.plist
+      path: Info.plist
       properties:
+        CFBundleDisplayName: OUDS Assist
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
@@ -65,12 +56,12 @@ targets:
                 XCSourceEditorCommandName: Select OUDS Review Findings
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: org.ouds.devtools.inspector.editor
+        PRODUCT_BUNDLE_IDENTIFIER: org.ouds.devtools.assist.editor
         CODE_SIGN_STYLE: Automatic
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
     entitlements:
-      path: EditorExtension/EditorExtension.entitlements
+      path: EditorExtension.entitlements
       properties:
         com.apple.security.app-sandbox: true
     dependencies:
@@ -80,10 +71,10 @@ targets:
         product: OUDSAssistDomain
       - sdk: XcodeKit.framework
 schemes:
-  OUDSInspector:
+  OUDSAssist:
     build:
       targets:
-        OUDSInspector: all
+        OUDSAssist: all
     run:
       config: Debug
   OUDSEditorExtension:
