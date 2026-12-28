@@ -32,9 +32,9 @@ protocol LintRepository {
 struct LintUseCases {
     let repository: any LintRepository
 
-    func scan(_ request: LintScanRequest, strict: Bool) throws -> LintScanResult {
+    func scan(_ request: LintScanRequest) throws -> LintScanResult {
         let review = try repository.scan(request)
-        let failed = review.report.errorCount > 0 || (strict && review.report.warningCount > 0)
+        let failed = review.report.errorCount > 0
         return LintScanResult(review: review, exitCode: failed ? 1 : 0)
     }
 

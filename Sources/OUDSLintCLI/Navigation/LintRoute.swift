@@ -10,7 +10,6 @@ enum OutputFormat: String { case text, json, xcode }
 struct LintScanOptions {
     var request = LintScanRequest()
     var format = OutputFormat.text
-    var strict = false
     var stamp: String?
 }
 
@@ -64,7 +63,6 @@ struct LintCommandParser {
                 options.format = output
             case "--config": options.request.configuration = try value()
             case "--registry": options.request.registry = try value()
-            case "--strict": options.strict = true
             case "--stamp": options.stamp = try value()
             case "--":
                 options.request.inputs += arguments.dropFirst(index + 1)

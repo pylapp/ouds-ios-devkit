@@ -24,20 +24,13 @@ jobs:
         run: xcodebuild -version && swift --version && python3 --version
       - name: Build and test
         run: swift test --jobs 2
-      - name: CLI JSON smoke test
-        run: |
-          swift run ouds-lint --help
-        # The executable is exercised below with real Swift syntax and strict policy.
-      - name: Validate report and strict mode
+      - name: CLI help smoke test
+        run: swift run ouds-lint --help
+      - name: Validate successful advisory report
         shell: bash
         run: |
           swift run ouds-lint scan --root Tests/Fixtures/AppleProject --format json > report.json
-          python3 -c 'import json; d=json.load(open("report.json")); assert d["versionStatus"]=="compatible"; assert {x["rule"] for x in d["findings"]}=={"native_button","hardcoded_spacing","hardcoded_color"}'
-          set +e
-          swift run ouds-lint scan --root Tests/Fixtures/AppleProject --strict
-          status=$?
-          set -e
-          test "$status" -eq 1
+          python3 -c 'import json; d=json.load(open("report.json")); assert d["versionStatus"]=="compatible"; assert {x["rule"] for x in d["findings"]}=={"native_button","hardcoded_spacing","hardcoded_color"}; assert all(x["severity"]=="warning" for x in d["findings"])'
       - name: Validate command plugin in consuming package
         shell: bash
         run: |
@@ -46,16 +39,14 @@ jobs:
           grep -F '[native_button]' .build/plugin-command.log
           grep -F '[hardcoded_spacing]' .build/plugin-command.log
           grep -F '[hardcoded_color]' .build/plugin-command.log
-          set +e
-          swift package --package-path Tests/Fixtures/AppleProject --jobs 2 plugin ouds-lint --strict
-          status=$?
-          set -e
-          test "$status" -ne 0
       - name: Validate build-tool plugin in consuming package
         shell: bash
         run: |
           set -o pipefail
           swift build --package-path Tests/Fixtures/AppleProject --jobs 2 2>&1 | tee .build/plugin-build.log
+          grep -F "[native_button]" .build/plugin-build.log
+          grep -F "[hardcoded_spacing]" .build/plugin-build.log
+          grep -F "[hardcoded_color]" .build/plugin-build.log
           test -n "$(find Tests/Fixtures/AppleProject/.build -name ouds-lint.stamp -type f -print -quit)"
   inspector:
     runs-on: macos-26

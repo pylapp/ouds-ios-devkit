@@ -28,15 +28,15 @@ struct LintPresenter {
         line("""
         Usage:
           ouds-lint scan [PATH ...] [--root DIRECTORY] [--format text|json|xcode]
-                                   [--strict] [--config FILE] [--registry FILE]
+                                   [--config FILE] [--registry FILE]
           ouds-lint rules
           ouds-lint registry
 
         Paths default to the project root. A single directory is inferred as the root.
         With --root, relative finding paths and
         Package.resolved detection are anchored there; explicit paths resolve from
-        the current working directory. --strict fails on warnings as well as errors.
-        Exit codes: 0 success, 1 policy findings, 2 usage or operational failure.
+        the current working directory. Findings are advisory warnings by default.
+        Exit codes: 0 success, 1 explicitly configured errors, 2 usage or operational failure.
         """)
     }
 
