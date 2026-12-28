@@ -18,10 +18,9 @@ struct LintRouter {
             case .registry:
                 presenter.showRegistry(try useCases.registry())
             case .scan(let options):
-                let result = try useCases.scan(options.request)
-                try presenter.showReview(result.review, format: options.format)
-                try useCases.complete(result, stamp: options.stamp)
-                return result.exitCode
+                let review = try useCases.scan(options.request)
+                try presenter.showReview(review, format: options.format)
+                try useCases.complete(stamp: options.stamp)
             }
             return 0
         } catch {

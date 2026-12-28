@@ -42,13 +42,12 @@ public struct Registry: Codable, Sendable {
 }
 
 public enum DevToolsError: LocalizedError {
-    case missingRegistry, invalidRegistry, invalidConfiguration(String), invalidPath(String)
+    case missingRegistry, invalidRegistry, invalidPath(String)
 
     public var errorDescription: String? {
         switch self {
         case .missingRegistry: return "The bundled OUDS registry is missing."
         case .invalidRegistry: return "Unsupported or invalid registry schema."
-        case .invalidConfiguration(let reason): return "Invalid configuration: \(reason)"
         case .invalidPath(let path): return "Cannot read Swift source or directory: \(path)"
         }
     }

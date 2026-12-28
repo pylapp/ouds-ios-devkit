@@ -35,8 +35,8 @@ struct LintPresenter {
         Paths default to the project root. A single directory is inferred as the root.
         With --root, relative finding paths and
         Package.resolved detection are anchored there; explicit paths resolve from
-        the current working directory. Findings are advisory warnings by default.
-        Exit codes: 0 success, 1 explicitly configured errors, 2 usage or operational failure.
+        the current working directory. All findings are advisory warnings.
+        Exit codes: 0 successful analysis, 2 usage or operational failure.
         """)
     }
 
@@ -68,7 +68,7 @@ struct LintPresenter {
                 errorLine("OUDS registry \(report.registryVersion); project compatibility \(report.versionStatus.rawValue). API candidates omitted.")
             }
             if format == .text {
-                line("\(report.filesScanned) Swift files scanned; \(report.warningCount) warnings, \(report.errorCount) errors.")
+                line("\(report.filesScanned) Swift files scanned; \(report.warningCount) advisory findings.")
             }
         }
     }

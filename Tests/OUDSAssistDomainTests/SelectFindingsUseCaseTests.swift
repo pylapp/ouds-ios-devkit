@@ -32,7 +32,7 @@ private struct ReviewRepositoryStub: EditorReviewRepository {
     func findings(in source: String) throws -> [Finding] {
         XCTAssertEqual(source, "unsaved source")
         return lines.map { line in
-            Finding(rule: .nativeButton, severity: .warning, path: "CurrentBuffer.swift", line: line,
+            Finding(rule: .nativeButton, path: "CurrentBuffer.swift", line: line,
                     column: 1, message: "Review button", candidates: [])
         }
     }

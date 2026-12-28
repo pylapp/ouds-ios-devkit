@@ -26,7 +26,7 @@ public struct ProjectScanner: Sendable {
         let versions = try detectVersions(root: root)
         let status: VersionStatus = versions.isEmpty ? .unknown :
             (versions == [registry.oudsVersion] ? .compatible : .mismatch)
-        let analyzer = Analyzer(registry: registry, configuration: configuration)
+        let analyzer = Analyzer(registry: registry)
         var findings: [Finding] = []
         for url in paths {
             let path = relativePath(url, to: root)

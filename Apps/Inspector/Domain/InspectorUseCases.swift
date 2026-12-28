@@ -29,18 +29,15 @@ public struct InspectorUseCases: Sendable {
 
 public struct InspectorFindingFilter: Sendable {
     public var query: String
-    public var severity: Severity?
     public var rule: Rule?
 
-    public init(query: String = "", severity: Severity? = nil, rule: Rule? = nil) {
+    public init(query: String = "", rule: Rule? = nil) {
         self.query = query
-        self.severity = severity
         self.rule = rule
     }
 
     public func apply(to findings: [Finding]) -> [Finding] {
         findings.filter { finding in
-            (severity == nil || finding.severity == severity) &&
             (rule == nil || finding.rule == rule) &&
             (query.isEmpty || ("\(finding.path) \(finding.rule.rawValue) \(finding.message)")
                 .localizedCaseInsensitiveContains(query))

@@ -6,7 +6,7 @@
 import Foundation
 
 public enum Severity: String, Codable, Sendable {
-    case warning, error
+    case warning
 }
 
 public enum Rule: String, CaseIterable, Codable, Sendable {
@@ -35,9 +35,9 @@ public struct Finding: Codable, Sendable, Identifiable, Equatable {
     /// Advisory API names, not replacement code.
     public let candidates: [String]
 
-    public init(rule: Rule, severity: Severity, path: String, line: Int, column: Int, message: String, candidates: [String]) {
+    public init(rule: Rule, path: String, line: Int, column: Int, message: String, candidates: [String]) {
         self.rule = rule
-        self.severity = severity
+        self.severity = .warning
         self.path = path
         self.line = line
         self.column = column
@@ -50,47 +50,30 @@ public struct Finding: Codable, Sendable, Identifiable, Equatable {
 
 public struct Configuration: Codable, Sendable {
     public static let filename = ".ouds-devtools.json"
-    public var disabledRules: [Rule]
-    public var severities: [Rule: Severity]
     public var excludedDirectories: [String]
     /// Optional explicit version, when Package.resolved is unavailable.
     public var oudsVersion: String?
 
     public init(
-        disabledRules: [Rule] = [],
-        severities: [Rule: Severity] = [:],
         excludedDirectories: [String] = [],
         oudsVersion: String? = nil
     ) {
-        self.disabledRules = disabledRules
-        self.severities = severities
         self.excludedDirectories = excludedDirectories
         self.oudsVersion = oudsVersion
     }
 
     private enum CodingKeys: String, CodingKey {
-        case disabledRules, severities, excludedDirectories, oudsVersion
+        case excludedDirectories, oudsVersion
     }
 
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
-        disabledRules = try values.decodeIfPresent([Rule].self, forKey: .disabledRules) ?? []
-        let raw = try values.decodeIfPresent([String: Severity].self, forKey: .severities) ?? [:]
-        severities = [:]
-        for (key, value) in raw {
-            guard let rule = Rule(rawValue: key) else {
-                throw DevToolsError.invalidConfiguration("Unknown rule: \(key)")
-            }
-            severities[rule] = value
-        }
         excludedDirectories = try values.decodeIfPresent([String].self, forKey: .excludedDirectories) ?? []
         oudsVersion = try values.decodeIfPresent(String.self, forKey: .oudsVersion)
     }
 
     public func encode(to encoder: Encoder) throws {
         var values = encoder.container(keyedBy: CodingKeys.self)
-        try values.encode(disabledRules, forKey: .disabledRules)
-        try values.encode(Dictionary(uniqueKeysWithValues: severities.map { ($0.key.rawValue, $0.value) }), forKey: .severities)
         try values.encode(excludedDirectories, forKey: .excludedDirectories)
         try values.encodeIfPresent(oudsVersion, forKey: .oudsVersion)
     }
@@ -118,8 +101,7 @@ public struct Report: Codable, Sendable {
         self.findings = findings
     }
 
-    public var warningCount: Int { findings.filter { $0.severity == .warning }.count }
-    public var errorCount: Int { findings.filter { $0.severity == .error }.count }
+    public var warningCount: Int { findings.count }
 
     public func jsonData() throws -> Data {
         let encoder = JSONEncoder()

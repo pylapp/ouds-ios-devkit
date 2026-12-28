@@ -18,11 +18,6 @@ struct LintProjectReview {
     let report: Report
 }
 
-struct LintScanResult {
-    let review: LintProjectReview
-    let exitCode: Int32
-}
-
 protocol LintRepository {
     func scan(_ request: LintScanRequest) throws -> LintProjectReview
     func registry() throws -> Registry
@@ -32,14 +27,12 @@ protocol LintRepository {
 struct LintUseCases {
     let repository: any LintRepository
 
-    func scan(_ request: LintScanRequest) throws -> LintScanResult {
-        let review = try repository.scan(request)
-        let failed = review.report.errorCount > 0
-        return LintScanResult(review: review, exitCode: failed ? 1 : 0)
+    func scan(_ request: LintScanRequest) throws -> LintProjectReview {
+        try repository.scan(request)
     }
 
-    func complete(_ result: LintScanResult, stamp: String?) throws {
-        if result.exitCode == 0, let stamp {
+    func complete(stamp: String?) throws {
+        if let stamp {
             try repository.writeCompletionStamp(at: stamp)
         }
     }

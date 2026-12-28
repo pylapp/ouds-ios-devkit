@@ -36,4 +36,20 @@ final class ProjectScannerTests: XCTestCase {
         XCTAssertTrue(mismatch.findings.allSatisfy { $0.candidates.isEmpty })
         XCTAssertFalse(try mismatch.jsonData().isEmpty)
     }
+
+    func testProjectReviewReportsAllFindingsAsWarnings() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let source = "import SwiftUI\nButton(\"Go\") {}.padding(16).foregroundStyle(.red)"
+        try source.write(to: root.appendingPathComponent("View.swift"), atomically: true, encoding: .utf8)
+        let config = #"{"oudsVersion":"4.0.0"}"#
+        try config.write(to: root.appendingPathComponent(Configuration.filename), atomically: true, encoding: .utf8)
+
+        let report = try LocalProjectReviewRepository().scan(root: root)
+        XCTAssertEqual(report.versionStatus, .compatible)
+        XCTAssertEqual(Set(report.findings.map(\.rule)), [.nativeButton, .spacing, .color])
+        XCTAssertEqual(report.warningCount, 3)
+        XCTAssertTrue(report.findings.allSatisfy { $0.severity == .warning })
+    }
 }

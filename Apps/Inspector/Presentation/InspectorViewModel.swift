@@ -15,7 +15,6 @@ final class InspectorViewModel: ObservableObject {
     @Published private(set) var scanning = false
     @Published private(set) var error: String?
     @Published var query = ""
-    @Published var severityFilter = "all"
     @Published var ruleFilter = "all"
 
     private let useCases: InspectorUseCases
@@ -25,7 +24,7 @@ final class InspectorViewModel: ObservableObject {
     }
 
     var filteredFindings: [Finding] {
-        InspectorFindingFilter(query: query, severity: Severity(rawValue: severityFilter), rule: Rule(rawValue: ruleFilter))
+        InspectorFindingFilter(query: query, rule: Rule(rawValue: ruleFilter))
             .apply(to: report?.findings ?? [])
     }
 
@@ -36,7 +35,6 @@ final class InspectorViewModel: ObservableObject {
         error = nil
         scanning = true
         query = ""
-        severityFilter = "all"
         ruleFilter = "all"
         Task {
             defer { scanning = false }

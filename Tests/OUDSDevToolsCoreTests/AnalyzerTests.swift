@@ -40,6 +40,7 @@ final class AnalyzerTests: XCTestCase {
         """
         let findings = analyzer.analyze(source: source, path: "View.swift", includeCandidates: true)
         XCTAssertEqual(Set(findings.map(\.rule)), Set(Rule.allCases))
+        XCTAssertTrue(findings.allSatisfy { $0.severity == .warning })
         XCTAssertEqual(findings.first { $0.rule == .spacing }?.line, 3)
         XCTAssertEqual(findings.first { $0.rule == .nativeButton }?.candidates, ["OUDSButton"])
         XCTAssertTrue(analyzer.analyze(source: source, path: "View.swift").allSatisfy { $0.candidates.isEmpty })
@@ -59,22 +60,25 @@ final class AnalyzerTests: XCTestCase {
         XCTAssertTrue(analyzer.analyze(source: source, path: "View.swift").isEmpty)
     }
 
-    func testSettingsAndQualifiedNativeCalls() throws {
-        let settings = Configuration(disabledRules: [.spacing], severities: [.nativeButton: .error])
-        let analyzer = try Analyzer(registry: Registry.bundled(), configuration: settings)
+    func testQualifiedNativeCallsAndNegativeSpacing() throws {
+        let analyzer = try Analyzer(registry: Registry.bundled())
         let source = "import SwiftUI\nSwiftUI.Button(\"OK\") {}.padding(-2)\ncustom.Button()"
         let findings = analyzer.analyze(source: source, path: "View.swift")
-        XCTAssertEqual(findings.count, 1)
-        XCTAssertEqual(findings.first?.rule, .nativeButton)
-        XCTAssertEqual(findings.first?.severity, .error)
+        XCTAssertEqual(findings.count, 2)
+        XCTAssertEqual(Set(findings.map(\.rule)), [.nativeButton, .spacing])
+        XCTAssertTrue(findings.allSatisfy { $0.severity == .warning })
     }
 
-    func testConfigurationJSONRoundTrip() throws {
-        let json = Data(#"{"disabledRules":["native_toggle"],"severities":{"hardcoded_color":"error"}}"#.utf8)
+    func testTechnicalConfigurationJSONRoundTrip() throws {
+        let json = Data(#"{"oudsVersion":"4.0.0","excludedDirectories":["GeneratedViews"]}"#.utf8)
         let config = try JSONDecoder().decode(Configuration.self, from: json)
-        XCTAssertEqual(config.disabledRules, [.nativeToggle])
-        XCTAssertEqual(config.severities[.color], .error)
-        let roundTrip = try JSONDecoder().decode(Configuration.self, from: JSONEncoder().encode(config))
-        XCTAssertEqual(roundTrip.severities, config.severities)
+        XCTAssertEqual(config.oudsVersion, "4.0.0")
+        XCTAssertEqual(config.excludedDirectories, ["GeneratedViews"])
+        let encoded = try JSONEncoder().encode(config)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        XCTAssertEqual(Set(object.keys), ["oudsVersion", "excludedDirectories"])
+        let roundTrip = try JSONDecoder().decode(Configuration.self, from: encoded)
+        XCTAssertEqual(roundTrip.oudsVersion, config.oudsVersion)
+        XCTAssertEqual(roundTrip.excludedDirectories, config.excludedDirectories)
     }
 }

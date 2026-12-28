@@ -55,11 +55,6 @@ struct InspectorView: View {
                             .help(finding.path)
                     }
                     .width(min: 140, ideal: 220)
-                    TableColumn("Severity") { finding in
-                        Text(finding.severity.rawValue.capitalized)
-                            .foregroundStyle(finding.severity == .error ? theme.colors.contentStatusNegative : theme.colors.contentStatusWarning)
-                    }
-                    .width(min: 65, ideal: 85)
                     TableColumn("Rule") { finding in Text(finding.rule.rawValue) }
                         .width(min: 100, ideal: 160)
                     TableColumn("Review finding") { finding in
@@ -104,8 +99,7 @@ struct InspectorView: View {
         VStack(alignment: .leading, spacing: theme.spaces.rowGapSmall) {
             HStack(spacing: theme.spaces.columnGapSmall) {
                 metric("Swift files", value: report.filesScanned)
-                metric("Warnings", value: report.warningCount)
-                metric("Errors", value: report.errorCount)
+                metric("Review findings", value: report.warningCount)
             }
             Text("Registry: \(report.registryVersion) · Project versions: \(report.detectedOUDSVersions.isEmpty ? "Unknown" : report.detectedOUDSVersions.joined(separator: ", ")) · \(report.versionStatus.rawValue.capitalized)")
                 .bodyDefaultMedium(theme)
@@ -130,12 +124,6 @@ struct InspectorView: View {
     private var filters: some View {
         HStack(spacing: theme.spaces.columnGapSmall) {
             OUDSTextInput(label: "Search findings", text: $model.query)
-            Picker("Severity", selection: $model.severityFilter) {
-                Text("All severities").tag("all")
-                Text("Warnings").tag("warning")
-                Text("Errors").tag("error")
-            }
-            .fixedSize()
             Picker("Rule", selection: $model.ruleFilter) {
                 Text("All rules").tag("all")
                 ForEach(Rule.allCases, id: \.rawValue) { Text($0.rawValue).tag($0.rawValue) }

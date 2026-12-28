@@ -19,6 +19,7 @@ final class LintRouterTests: XCTestCase {
         XCTAssertEqual(repository.stamps, ["done"])
         let report = try JSONDecoder().decode(Report.self, from: console.output)
         XCTAssertEqual(report.warningCount, 1)
+        XCTAssertEqual(report.findings.first?.severity, .warning)
         XCTAssertTrue(console.errors.isEmpty)
     }
 
@@ -33,28 +34,15 @@ final class LintRouterTests: XCTestCase {
         XCTAssertTrue(String(decoding: console.output, as: UTF8.self).contains("/review/Sample.swift:2:1: warning: [native_button]"))
     }
 
-    func testExplicitlyConfiguredErrorDoesNotWriteCompletionStamp() throws {
-        let repository = RepositoryStub(severity: .error)
+    func testOperationalFailureDoesNotWriteCompletionStamp() {
+        let repository = RepositoryStub(shouldFail: true)
         let console = ConsoleStub()
         let router = makeRouter(repository, console)
 
-        XCTAssertEqual(router.run(arguments: ["scan", "--format", "json", "--stamp", "done"]), 1)
+        XCTAssertEqual(router.run(arguments: ["scan", "--format", "json", "--stamp", "done"]), 2)
         XCTAssertTrue(repository.stamps.isEmpty)
-        let report = try JSONDecoder().decode(Report.self, from: console.output)
-        XCTAssertEqual(report.errorCount, 1)
-        XCTAssertTrue(console.errors.isEmpty)
-    }
-
-    func testRemovedStrictOptionIsRejected() {
-        let repository = RepositoryStub()
-        let console = ConsoleStub()
-        let router = makeRouter(repository, console)
-
-        XCTAssertEqual(router.run(arguments: ["scan", "--strict"]), 2)
-        XCTAssertTrue(String(decoding: console.errors, as: UTF8.self).contains("Unknown option: --strict"))
-        XCTAssertEqual(router.run(arguments: ["--help"]), 0)
-        XCTAssertFalse(String(decoding: console.output, as: UTF8.self).contains("--strict"))
-        XCTAssertTrue(repository.requests.isEmpty)
+        XCTAssertTrue(console.output.isEmpty)
+        XCTAssertFalse(console.errors.isEmpty)
     }
 
     func testInvalidOptionAndHelpDoNotScan() {
@@ -75,17 +63,18 @@ final class LintRouterTests: XCTestCase {
 }
 
 private final class RepositoryStub: LintRepository {
-    private let severity: Severity
+    private let shouldFail: Bool
     private(set) var requests: [LintScanRequest] = []
     private(set) var stamps: [String] = []
 
-    init(severity: Severity = .warning) {
-        self.severity = severity
+    init(shouldFail: Bool = false) {
+        self.shouldFail = shouldFail
     }
 
     func scan(_ request: LintScanRequest) throws -> LintProjectReview {
         requests.append(request)
-        let finding = Finding(rule: .nativeButton, severity: severity, path: "Sample.swift", line: 2, column: 1,
+        if shouldFail { throw CocoaError(.fileReadNoSuchFile) }
+        let finding = Finding(rule: .nativeButton, path: "Sample.swift", line: 2, column: 1,
                               message: "Review button", candidates: ["OUDSButton"])
         let report = Report(schemaVersion: 1, registryVersion: "4.0.0", detectedOUDSVersions: ["4.0.0"],
                             versionStatus: .compatible, filesScanned: 1, findings: [finding])

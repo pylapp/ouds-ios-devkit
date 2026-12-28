@@ -9,11 +9,9 @@ import SwiftSyntax
 /// Syntax-only review of SwiftUI/OUDS code. No semantic type resolution is performed.
 public struct Analyzer: Sendable {
     public let registry: Registry
-    public let configuration: Configuration
 
-    public init(registry: Registry, configuration: Configuration = .init()) {
+    public init(registry: Registry) {
         self.registry = registry
-        self.configuration = configuration
     }
 
     public func analyze(source: String, path: String, includeCandidates: Bool = false) -> [Finding] {
@@ -22,7 +20,7 @@ public struct Analyzer: Sendable {
         imports.walk(tree)
         guard imports.hasUIImport else { return [] }
         let visitor = RuleVisitor(
-            registry: registry, configuration: configuration,
+            registry: registry,
             converter: SourceLocationConverter(fileName: path, tree: tree),
             path: path, includeCandidates: includeCandidates
         )
@@ -45,16 +43,14 @@ private final class ImportVisitor: SyntaxVisitor {
 
 private final class RuleVisitor: SyntaxVisitor {
     let registry: Registry
-    let configuration: Configuration
     let converter: SourceLocationConverter
     let path: String
     let includeCandidates: Bool
     var findings: [Finding] = []
 
-    init(registry: Registry, configuration: Configuration, converter: SourceLocationConverter,
+    init(registry: Registry, converter: SourceLocationConverter,
          path: String, includeCandidates: Bool) {
         self.registry = registry
-        self.configuration = configuration
         self.converter = converter
         self.path = path
         self.includeCandidates = includeCandidates
@@ -62,10 +58,8 @@ private final class RuleVisitor: SyntaxVisitor {
     }
 
     private func emit(_ rule: Rule, at node: some SyntaxProtocol, _ message: String, candidates: [String] = []) {
-        guard !configuration.disabledRules.contains(rule) else { return }
         let location = converter.location(for: node.positionAfterSkippingLeadingTrivia)
-        findings.append(Finding(rule: rule, severity: configuration.severities[rule] ?? .warning,
-                                path: path, line: location.line, column: location.column,
+        findings.append(Finding(rule: rule, path: path, line: location.line, column: location.column,
                                 message: message, candidates: includeCandidates ? candidates : []))
     }
 
