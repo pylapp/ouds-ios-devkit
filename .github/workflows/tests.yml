@@ -31,8 +31,10 @@ jobs:
           bundler-cache: true
       - name: Swift unit tests
         run: bundle exec fastlane test_unit jobs:2
-      - name: CLI help smoke test
-        run: swift run ouds-lint --help
+      - name: CLI help smoke tests in English and French
+        run: |
+          LC_ALL=en_US.UTF-8 swift run ouds-lint --help | grep -F 'Usage:'
+          LC_ALL=fr_FR.UTF-8 swift run ouds-lint --help | grep -F 'Utilisation :'
       - name: Validate successful advisory report
         shell: bash
         run: |

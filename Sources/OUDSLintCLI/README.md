@@ -56,6 +56,20 @@ For build-time review, attach the build-tool plugin to a Swift target:
 )
 ```
 
+## 🌐 Languages
+
+Human-readable output (help, messages, errors and findings) supports English and
+French. The CLI uses the message locale (`LC_ALL`, `LC_MESSAGES`, then `LANG`) or
+the macOS language preference:
+
+```sh
+LC_ALL=fr_FR.UTF-8 swift run ouds-lint scan /path/to/your/project
+LC_ALL=en_US.UTF-8 swift run ouds-lint --help
+```
+
+Commands, rule IDs, paths, Xcode diagnostic severity keywords and JSON output
+remain stable. System-provided error messages follow the system's localization.
+
 ## 📚 Documentation
 
 [Usage and plugin details](../../Documentation/Usage.md) ·

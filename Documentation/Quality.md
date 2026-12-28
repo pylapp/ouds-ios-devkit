@@ -91,6 +91,11 @@ no catalog is found, or if a catalog is invalid, empty, missing a translation
 or contains an untranslated entry. SwiftPolyglot checks translation completeness,
 not translation quality or whether every source string is localized.
 
+The two macOS interfaces use Xcode-compiled catalogs. The CLI and shared
+diagnostics load their bundled catalogs directly so command-line SwiftPM builds
+do not need Xcode's String Catalog compiler. English is the fallback language;
+JSON reports and rule identifiers are not translated.
+
 ## SBOM
 
 Syft catalogs the root Swift package dependencies, both separately resolved

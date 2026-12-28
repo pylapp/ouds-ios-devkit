@@ -27,11 +27,16 @@ let package = Package(
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
                 .product(name: "SwiftParser", package: "swift-syntax")
             ],
-            resources: [.process("Resources")]
+            resources: [.process("Resources/registry-4.0.0.json"), .copy("Resources/Localization")]
         ),
         .target(name: "OUDSInspectorDomain", dependencies: ["OUDSDevToolsCore"], path: "Apps/Inspector/Domain"),
         .target(name: "OUDSAssistDomain", dependencies: ["OUDSDevToolsCore"], path: "Apps/EditorExtension/Domain"),
-        .executableTarget(name: "OUDSLintCLI", dependencies: ["OUDSDevToolsCore"], exclude: ["README.md"]),
+        .executableTarget(
+            name: "OUDSLintCLI",
+            dependencies: ["OUDSDevToolsCore"],
+            exclude: ["README.md"],
+            resources: [.copy("Resources/Localization")]
+        ),
         .plugin(name: "OUDSLintCommand", capability: .command(
             intent: .custom(verb: "ouds-lint", description: "Review OUDS adoption in this package"),
             permissions: []

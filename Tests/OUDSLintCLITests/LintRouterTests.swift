@@ -57,8 +57,38 @@ final class LintRouterTests: XCTestCase {
         XCTAssertTrue(repository.requests.isEmpty)
     }
 
-    private func makeRouter(_ repository: RepositoryStub, _ console: ConsoleStub) -> LintRouter {
-        LintRouter(parser: LintCommandParser(), useCases: LintUseCases(repository: repository), presenter: LintPresenter(console: console))
+    func testFrenchHelpAndErrors() {
+        let console = ConsoleStub()
+        let router = makeRouter(RepositoryStub(), console, language: .french)
+
+        XCTAssertEqual(router.run(arguments: ["--help"]), 0)
+        XCTAssertTrue(String(decoding: console.output, as: UTF8.self).contains("Utilisation :"))
+        XCTAssertEqual(router.run(arguments: ["scan", "--root"]), 2)
+        XCTAssertTrue(String(decoding: console.errors, as: UTF8.self).contains("Valeur manquante pour --root"))
+    }
+
+    func testLocalizedHumanOutputAndStableMachineOutput() {
+        let french = ConsoleStub()
+        let frenchRouter = makeRouter(RepositoryStub(), french, language: .french)
+        XCTAssertEqual(frenchRouter.run(arguments: ["scan"]), 0)
+        let text = String(decoding: french.output, as: UTF8.self)
+        XCTAssertTrue(text.contains("avertissement: [native_button] Examinez"))
+        XCTAssertTrue(text.contains("Suggestions à examiner : OUDSButton"))
+        XCTAssertTrue(text.contains("Fichiers Swift analysés : 1 ; observations : 1."))
+
+        let xcode = ConsoleStub()
+        XCTAssertEqual(makeRouter(RepositoryStub(), xcode, language: .french).run(arguments: ["scan", "--format", "xcode"]), 0)
+        XCTAssertTrue(String(decoding: xcode.output, as: UTF8.self).contains("warning: [native_button] Examinez"))
+
+        let englishJSON = ConsoleStub()
+        let frenchJSON = ConsoleStub()
+        XCTAssertEqual(makeRouter(RepositoryStub(), englishJSON).run(arguments: ["scan", "--format", "json"]), 0)
+        XCTAssertEqual(makeRouter(RepositoryStub(), frenchJSON, language: .french).run(arguments: ["scan", "--format", "json"]), 0)
+        XCTAssertEqual(englishJSON.output, frenchJSON.output)
+    }
+
+    private func makeRouter(_ repository: RepositoryStub, _ console: ConsoleStub, language: DevToolsLanguage = .english) -> LintRouter {
+        LintRouter(parser: LintCommandParser(), useCases: LintUseCases(repository: repository), presenter: LintPresenter(console: console, language: language))
     }
 }
 
@@ -75,7 +105,7 @@ private final class RepositoryStub: LintRepository {
         requests.append(request)
         if shouldFail { throw CocoaError(.fileReadNoSuchFile) }
         let finding = Finding(rule: .nativeButton, path: "Sample.swift", line: 2, column: 1,
-                              message: "Review button", candidates: ["OUDSButton"])
+                              message: "Review native Button usage; an OUDS component may be appropriate.", candidates: ["OUDSButton"])
         let report = Report(schemaVersion: 1, registryVersion: "4.0.0", detectedOUDSVersions: ["4.0.0"],
                             versionStatus: .compatible, filesScanned: 1, findings: [finding])
         return LintProjectReview(root: URL(fileURLWithPath: "/review", isDirectory: true), report: report)

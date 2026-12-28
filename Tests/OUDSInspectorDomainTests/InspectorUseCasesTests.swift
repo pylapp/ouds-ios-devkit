@@ -30,6 +30,8 @@ final class InspectorUseCasesTests: XCTestCase {
         let filter = InspectorFindingFilter(query: "buttons", rule: .nativeButton)
         XCTAssertEqual(filter.apply(to: findings).map(\.line), [1])
         XCTAssertEqual(InspectorFindingFilter().apply(to: findings), findings)
+        let localized = InspectorFindingFilter(query: "bouton", rule: .nativeButton)
+        XCTAssertEqual(localized.apply(to: findings, additionalSearchText: { _ in "bouton" }).map(\.line), [1, 4])
     }
 }
 

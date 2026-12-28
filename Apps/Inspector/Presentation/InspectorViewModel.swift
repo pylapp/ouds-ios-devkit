@@ -18,6 +18,7 @@ final class InspectorViewModel: ObservableObject {
     @Published var ruleFilter = "all"
 
     private let useCases: InspectorUseCases
+    private let diagnostics = LocalizedDiagnostics(language: .init(preference: Bundle.main.preferredLocalizations.first ?? "en"))
 
     init(useCases: InspectorUseCases) {
         self.useCases = useCases
@@ -25,7 +26,11 @@ final class InspectorViewModel: ObservableObject {
 
     var filteredFindings: [Finding] {
         InspectorFindingFilter(query: query, rule: Rule(rawValue: ruleFilter))
-            .apply(to: report?.findings ?? [])
+            .apply(to: report?.findings ?? [], additionalSearchText: localizedMessage(for:))
+    }
+
+    func localizedMessage(for finding: Finding) -> String {
+        diagnostics.message(for: finding)
     }
 
     func scan(project: URL) {
@@ -41,7 +46,7 @@ final class InspectorViewModel: ObservableObject {
             do {
                 report = try await useCases.scan(project: project)
             } catch {
-                self.error = error.localizedDescription
+                self.error = diagnostics.message(for: error)
             }
         }
     }
@@ -49,6 +54,6 @@ final class InspectorViewModel: ObservableObject {
     func export(to destination: URL) {
         guard let report, !scanning else { return }
         do { try useCases.export(report, to: destination) }
-        catch { self.error = error.localizedDescription }
+        catch { self.error = diagnostics.message(for: error) }
     }
 }

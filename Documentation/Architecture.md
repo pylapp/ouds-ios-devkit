@@ -104,3 +104,12 @@ space, size and borders use OUDS tokens. The theme follows light and dark
 appearance. The desktop table, filter picker, system panels and window and
 column sizing remain native to macOS. Interactive visual and sandbox validation
 on a physical Mac is still required.
+
+## Localization
+
+The shared analyzer retains English source messages in its deterministic reports.
+Its presentation adapter provides localized findings and known errors for the
+CLI and Inspector using bundled String Catalogs. Lint owns a separate catalog for
+commands' human-readable help and presentation; it never translates command
+arguments, rule IDs, paths, Xcode diagnostic severity markers or the JSON schema.
+The two macOS apps own their interface catalogs and use native system localization.

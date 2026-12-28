@@ -59,9 +59,9 @@ struct InspectorView: View {
                     TableColumn("Rule") { finding in Text(finding.rule.rawValue) }
                         .width(min: 100, ideal: 160)
                     TableColumn("Review finding") { finding in
-                        Text(finding.message)
+                        Text(model.localizedMessage(for: finding))
                             .lineLimit(1)
-                            .help(([finding.message] + finding.candidates).joined(separator: "\n"))
+                            .help(([model.localizedMessage(for: finding)] + finding.candidates).joined(separator: "\n"))
                     }
                     .width(min: 200, ideal: 360)
                 }

@@ -1,0 +1,329 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Cannot read Swift source or directory: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot read Swift source or directory: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire la source Swift ou le dossier : %@"
+          }
+        }
+      }
+    },
+    "Review a built-in SwiftUI color; choose an OUDS color by semantic intent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review a built-in SwiftUI color; choose an OUDS color by semantic intent."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez la couleur native SwiftUI ; choisissez une couleur OUDS selon son rôle sémantique."
+          }
+        }
+      }
+    },
+    "Review a fixed font size; use an OUDS typography token or component.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review a fixed font size; use an OUDS typography token or component."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez la taille de police fixe ; utilisez un token ou un composant typographique OUDS."
+          }
+        }
+      }
+    },
+    "Review a hard-coded border width or corner radius.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review a hard-coded border width or corner radius."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez l’épaisseur de bordure ou le rayon d’arrondi codé en dur."
+          }
+        }
+      }
+    },
+    "Review a hard-coded opacity.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review a hard-coded opacity."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez l’opacité codée en dur."
+          }
+        }
+      }
+    },
+    "Review a hard-coded shadow; consider OUDS elevation tokens.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review a hard-coded shadow; consider OUDS elevation tokens."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez l’ombre codée en dur ; envisagez les tokens d’élévation OUDS."
+          }
+        }
+      }
+    },
+    "Review a numeric color initializer; choose an OUDS semantic color when appropriate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review a numeric color initializer; choose an OUDS semantic color when appropriate."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez l’initialisation numérique de la couleur ; choisissez une couleur sémantique OUDS si approprié."
+          }
+        }
+      }
+    },
+    "Review direct raw-token usage; prefer a suitable theme semantic token when available.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review direct raw-token usage; prefer a suitable theme semantic token when available."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez l’utilisation directe d’un token brut ; privilégiez un token sémantique du thème s’il est disponible."
+          }
+        }
+      }
+    },
+    "Review hard-coded spacing; use a semantic spacing token when appropriate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review hard-coded spacing; use a semantic spacing token when appropriate."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez l’espacement codé en dur ; utilisez un token d’espacement sémantique si approprié."
+          }
+        }
+      }
+    },
+    "Review native Button usage; an OUDS component may be appropriate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review native Button usage; an OUDS component may be appropriate."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez l’utilisation du composant natif Button ; un composant OUDS pourrait être approprié."
+          }
+        }
+      }
+    },
+    "Review native Link usage; an OUDS component may be appropriate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review native Link usage; an OUDS component may be appropriate."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez l’utilisation du composant natif Link ; un composant OUDS pourrait être approprié."
+          }
+        }
+      }
+    },
+    "Review native NavigationLink usage; an OUDS component may be appropriate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review native NavigationLink usage; an OUDS component may be appropriate."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez l’utilisation du composant natif NavigationLink ; un composant OUDS pourrait être approprié."
+          }
+        }
+      }
+    },
+    "Review native ProgressView usage; an OUDS component may be appropriate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review native ProgressView usage; an OUDS component may be appropriate."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez l’utilisation du composant natif ProgressView ; un composant OUDS pourrait être approprié."
+          }
+        }
+      }
+    },
+    "Review native SecureField usage; an OUDS component may be appropriate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review native SecureField usage; an OUDS component may be appropriate."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez l’utilisation du composant natif SecureField ; un composant OUDS pourrait être approprié."
+          }
+        }
+      }
+    },
+    "Review native TextEditor usage; an OUDS component may be appropriate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review native TextEditor usage; an OUDS component may be appropriate."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez l’utilisation du composant natif TextEditor ; un composant OUDS pourrait être approprié."
+          }
+        }
+      }
+    },
+    "Review native TextField usage; an OUDS component may be appropriate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review native TextField usage; an OUDS component may be appropriate."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez l’utilisation du composant natif TextField ; un composant OUDS pourrait être approprié."
+          }
+        }
+      }
+    },
+    "Review native Toggle usage; an OUDS component may be appropriate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review native Toggle usage; an OUDS component may be appropriate."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examinez l’utilisation du composant natif Toggle ; un composant OUDS pourrait être approprié."
+          }
+        }
+      }
+    },
+    "The bundled OUDS registry is missing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bundled OUDS registry is missing."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le registre OUDS intégré est introuvable."
+          }
+        }
+      }
+    },
+    "Unsupported or invalid registry schema.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsupported or invalid registry schema."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schéma du registre non pris en charge ou non valide."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

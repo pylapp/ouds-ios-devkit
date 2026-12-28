@@ -36,10 +36,10 @@ public struct InspectorFindingFilter: Sendable {
         self.rule = rule
     }
 
-    public func apply(to findings: [Finding]) -> [Finding] {
+    public func apply(to findings: [Finding], additionalSearchText: (Finding) -> String = { _ in "" }) -> [Finding] {
         findings.filter { finding in
             (rule == nil || finding.rule == rule) &&
-            (query.isEmpty || ("\(finding.path) \(finding.rule.rawValue) \(finding.message)")
+            (query.isEmpty || ("\(finding.path) \(finding.rule.rawValue) \(finding.message) \(additionalSearchText(finding))")
                 .localizedCaseInsensitiveContains(query))
         }
     }

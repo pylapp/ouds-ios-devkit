@@ -20,13 +20,11 @@ enum LintRoute {
     case scan(LintScanOptions)
 }
 
-enum LintCommandError: LocalizedError {
-    case message(String)
-
-    var errorDescription: String? {
-        if case let .message(value) = self { return value }
-        return nil
-    }
+enum LintCommandError: Error {
+    case unknownCommand(String)
+    case missingValue(String)
+    case invalidFormat
+    case unknownOption(String)
 }
 
 struct LintCommandParser {
@@ -40,7 +38,7 @@ struct LintCommandParser {
             if arguments.dropFirst().contains("--help") { return .help }
             return .scan(try scanOptions(Array(arguments.dropFirst())))
         default:
-            throw LintCommandError.message("Unknown command: \(command)")
+            throw LintCommandError.unknownCommand(command)
         }
     }
 
@@ -50,7 +48,7 @@ struct LintCommandParser {
         while index < arguments.count {
             let argument = arguments[index]
             func value() throws -> String {
-                guard index + 1 < arguments.count else { throw LintCommandError.message("Missing value for \(argument)") }
+                guard index + 1 < arguments.count else { throw LintCommandError.missingValue(argument) }
                 index += 1
                 return arguments[index]
             }
@@ -58,7 +56,7 @@ struct LintCommandParser {
             case "--root": options.request.root = try value()
             case "--format":
                 guard let output = OutputFormat(rawValue: try value()) else {
-                    throw LintCommandError.message("Expected text, json or xcode output format")
+                    throw LintCommandError.invalidFormat
                 }
                 options.format = output
             case "--config": options.request.configuration = try value()
@@ -68,7 +66,7 @@ struct LintCommandParser {
                 options.request.inputs += arguments.dropFirst(index + 1)
                 return options
             default:
-                guard !argument.hasPrefix("-") else { throw LintCommandError.message("Unknown option: \(argument)") }
+                guard !argument.hasPrefix("-") else { throw LintCommandError.unknownOption(argument) }
                 options.request.inputs.append(argument)
             }
             index += 1
