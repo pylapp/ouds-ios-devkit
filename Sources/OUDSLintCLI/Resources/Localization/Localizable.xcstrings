@@ -35,6 +35,23 @@
         }
       }
     },
+    "Expected a single project directory.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expected a single project directory."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un seul dossier de projet est attendu."
+          }
+        }
+      }
+    },
     "Expected text, json or xcode output format": {
       "extractionState": "manual",
       "localizations": {
@@ -188,19 +205,19 @@
         }
       }
     },
-    "Usage:\n  ouds-lint scan [PATH ...] [--root DIRECTORY] [--format text|json|xcode]\n                           [--config FILE] [--registry FILE]\n  ouds-lint registry\n\nPaths default to the project root. A single directory is inferred as the root.\nWith --root, relative finding paths and\nPackage.resolved detection are anchored there; explicit paths resolve from\nthe current working directory. All findings are advisory warnings.\nExit codes: 0 successful analysis, 2 usage or operational failure.": {
+    "Usage:\n  ouds-lint scan [DIRECTORY] [--format text|json|xcode]\n                           [--config FILE] [--registry FILE]\n  ouds-lint registry\n\nScans a directory recursively; defaults to the current directory.\nConfiguration, OUDS version detection and finding paths use that directory.\nAll findings are advisory warnings.\nExit codes: 0 successful analysis, 2 usage or operational failure.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usage:\n  ouds-lint scan [PATH ...] [--root DIRECTORY] [--format text|json|xcode]\n                           [--config FILE] [--registry FILE]\n  ouds-lint registry\n\nPaths default to the project root. A single directory is inferred as the root.\nWith --root, relative finding paths and\nPackage.resolved detection are anchored there; explicit paths resolve from\nthe current working directory. All findings are advisory warnings.\nExit codes: 0 successful analysis, 2 usage or operational failure."
+            "value": "Usage:\n  ouds-lint scan [DIRECTORY] [--format text|json|xcode]\n                           [--config FILE] [--registry FILE]\n  ouds-lint registry\n\nScans a directory recursively; defaults to the current directory.\nConfiguration, OUDS version detection and finding paths use that directory.\nAll findings are advisory warnings.\nExit codes: 0 successful analysis, 2 usage or operational failure."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilisation :\n  ouds-lint scan [PATH ...] [--root DIRECTORY] [--format text|json|xcode]\n                           [--config FILE] [--registry FILE]\n  ouds-lint registry\n\nPar défaut, l’analyse porte sur la racine du projet. Si un seul dossier est fourni, il devient la racine.\nAvec --root, les chemins relatifs des observations et la détection de\nPackage.resolved sont ancrés à cette racine ; les chemins explicites sont résolus\ndepuis le dossier de travail courant. Toutes les observations sont des avertissements non bloquants.\nCodes de sortie : 0 analyse réussie, 2 erreur d’utilisation ou d’exécution."
+            "value": "Utilisation :\n  ouds-lint scan [DIRECTORY] [--format text|json|xcode]\n                           [--config FILE] [--registry FILE]\n  ouds-lint registry\n\nAnalyse récursivement un dossier ; le dossier courant est utilisé par défaut.\nLa configuration, la détection de la version OUDS et les chemins des observations utilisent ce dossier.\nToutes les observations sont des avertissements non bloquants.\nCodes de sortie : 0 analyse réussie, 2 erreur d’utilisation ou d’exécution."
           }
         }
       }

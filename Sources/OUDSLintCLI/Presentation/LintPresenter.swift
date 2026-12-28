@@ -35,14 +35,13 @@ struct LintPresenter {
     func showHelp() {
         line(catalog.text("""
         Usage:
-          ouds-lint scan [PATH ...] [--root DIRECTORY] [--format text|json|xcode]
+          ouds-lint scan [DIRECTORY] [--format text|json|xcode]
                                    [--config FILE] [--registry FILE]
           ouds-lint registry
 
-        Paths default to the project root. A single directory is inferred as the root.
-        With --root, relative finding paths and
-        Package.resolved detection are anchored there; explicit paths resolve from
-        the current working directory. All findings are advisory warnings.
+        Scans a directory recursively; defaults to the current directory.
+        Configuration, OUDS version detection and finding paths use that directory.
+        All findings are advisory warnings.
         Exit codes: 0 successful analysis, 2 usage or operational failure.
         """))
     }
@@ -93,6 +92,7 @@ struct LintPresenter {
             case .unknownCommand(let command): message = catalog.format("Unknown command: %@", command)
             case .missingValue(let option): message = catalog.format("Missing value for %@", option)
             case .invalidFormat: message = catalog.text("Expected text, json or xcode output format")
+            case .multipleDirectories: message = catalog.text("Expected a single project directory.")
             case .unknownOption(let option): message = catalog.format("Unknown option: %@", option)
             }
         } else {

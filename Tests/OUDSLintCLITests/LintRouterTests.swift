@@ -14,8 +14,8 @@ final class LintRouterTests: XCTestCase {
         let console = ConsoleStub()
         let router = makeRouter(repository, console)
 
-        XCTAssertEqual(router.run(arguments: ["scan", "--root", "/review", "--format", "json", "--stamp", "done"]), 0)
-        XCTAssertEqual(repository.requests.first?.root, "/review")
+        XCTAssertEqual(router.run(arguments: ["scan", "/review", "--format", "json", "--stamp", "done"]), 0)
+        XCTAssertEqual(repository.requests.first?.directory, "/review")
         XCTAssertEqual(repository.stamps, ["done"])
         let report = try JSONDecoder().decode(Report.self, from: console.output)
         XCTAssertEqual(report.warningCount, 1)
@@ -28,10 +28,39 @@ final class LintRouterTests: XCTestCase {
         let console = ConsoleStub()
         let router = makeRouter(repository, console)
 
-        XCTAssertEqual(router.run(arguments: ["scan", "--format", "xcode", "--stamp", "done", "--", "-sample.swift"]), 0)
-        XCTAssertEqual(repository.requests.first?.inputs, ["-sample.swift"])
+        XCTAssertEqual(router.run(arguments: ["scan", "--format", "xcode", "--stamp", "done", "--", "-sample"]), 0)
+        XCTAssertEqual(repository.requests.first?.directory, "-sample")
         XCTAssertEqual(repository.stamps, ["done"])
         XCTAssertTrue(String(decoding: console.output, as: UTF8.self).contains("/review/Sample.swift:2:1: warning: [native_button]"))
+    }
+
+    func testScanAcceptsExactlyOneDirectoryOrDefaultsToCurrentDirectory() {
+        let repository = RepositoryStub()
+        let console = ConsoleStub()
+        let router = makeRouter(repository, console)
+
+        XCTAssertEqual(router.run(arguments: ["scan"]), 0)
+        XCTAssertNil(repository.requests.first?.directory)
+        XCTAssertEqual(router.run(arguments: ["scan", "first", "second"]), 2)
+        XCTAssertEqual(router.run(arguments: ["scan", "first", "--", "-second"]), 2)
+        XCTAssertEqual(repository.requests.count, 1)
+        XCTAssertTrue(String(decoding: console.errors, as: UTF8.self).contains("Expected a single project directory."))
+    }
+
+    func testFileRepositoryRecursesAndRejectsAnIndividualFile() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let nested = root.appendingPathComponent("Nested")
+        try FileManager.default.createDirectory(at: nested, withIntermediateDirectories: true)
+        let a = root.appendingPathComponent("Root.swift")
+        let b = nested.appendingPathComponent("Child.swift")
+        try "import SwiftUI\nText(\"Root\").padding(8)".write(to: a, atomically: true, encoding: .utf8)
+        try "import SwiftUI\nText(\"Child\").padding(8)".write(to: b, atomically: true, encoding: .utf8)
+        let repository = FileLintRepository()
+        let report = try repository.scan(LintScanRequest(directory: root.path)).report
+        XCTAssertEqual(report.filesScanned, 2)
+        XCTAssertEqual(report.findings.map(\.path), ["Nested/Child.swift", "Root.swift"])
+        XCTAssertThrowsError(try repository.scan(LintScanRequest(directory: a.path)))
     }
 
     func testOperationalFailureDoesNotWriteCompletionStamp() {
@@ -63,8 +92,8 @@ final class LintRouterTests: XCTestCase {
 
         XCTAssertEqual(router.run(arguments: ["--help"]), 0)
         XCTAssertTrue(String(decoding: console.output, as: UTF8.self).contains("Utilisation :"))
-        XCTAssertEqual(router.run(arguments: ["scan", "--root"]), 2)
-        XCTAssertTrue(String(decoding: console.errors, as: UTF8.self).contains("Valeur manquante pour --root"))
+        XCTAssertEqual(router.run(arguments: ["scan", "--config"]), 2)
+        XCTAssertTrue(String(decoding: console.errors, as: UTF8.self).contains("Valeur manquante pour --config"))
     }
 
     func testLocalizedHumanOutputAndStableMachineOutput() {

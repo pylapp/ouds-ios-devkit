@@ -38,8 +38,8 @@ jobs:
       - name: Validate successful advisory report
         shell: bash
         run: |
-          swift run ouds-lint scan --root Tests/Fixtures/AppleProject --format json > report.json
-          python3 -c 'import json; d=json.load(open("report.json")); assert d["versionStatus"]=="compatible"; assert {x["rule"] for x in d["findings"]}=={"native_button","hardcoded_spacing","hardcoded_color"}; assert all(x["severity"]=="warning" for x in d["findings"])'
+          swift run ouds-lint scan Tests/Fixtures/AppleProject --format json > report.json
+          python3 -c 'import json; d=json.load(open("report.json")); assert d["versionStatus"]=="compatible"; assert {x["rule"] for x in d["findings"]}=={"native_button","hardcoded_spacing","hardcoded_color","hardcoded_opacity"}; assert all(x["severity"]=="warning" for x in d["findings"])'
       - name: Validate command plugin in consuming package
         shell: bash
         run: |
@@ -48,6 +48,7 @@ jobs:
           grep -F '[native_button]' .build/plugin-command.log
           grep -F '[hardcoded_spacing]' .build/plugin-command.log
           grep -F '[hardcoded_color]' .build/plugin-command.log
+          grep -F '[hardcoded_opacity]' .build/plugin-command.log
       - name: Validate build-tool plugin in consuming package
         shell: bash
         run: |
@@ -56,6 +57,7 @@ jobs:
           grep -F "[native_button]" .build/plugin-build.log
           grep -F "[hardcoded_spacing]" .build/plugin-build.log
           grep -F "[hardcoded_color]" .build/plugin-build.log
+          grep -F "[hardcoded_opacity]" .build/plugin-build.log
           test -n "$(find Tests/Fixtures/AppleProject/.build -name ouds-lint.stamp -type f -print -quit)"
   inspector:
     runs-on: macos-26

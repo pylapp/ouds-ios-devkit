@@ -7,8 +7,7 @@ import Foundation
 import OUDSDevToolsCore
 
 struct LintScanRequest {
-    var inputs: [String] = []
-    var root: String?
+    var directory: String?
     var configuration: String?
     var registry: String?
 }

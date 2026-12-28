@@ -21,8 +21,8 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(LocalizedDiagnostics(language: .english).message(for: finding), finding.message)
         XCTAssertEqual(LocalizedDiagnostics(language: .french).message(for: finding),
                        "Examinez l’utilisation du composant natif Button ; un composant OUDS pourrait être approprié.")
-        XCTAssertEqual(LocalizedDiagnostics(language: .french).message(for: DevToolsError.invalidPath("/tmp/sample.swift")),
-                       "Impossible de lire la source Swift ou le dossier : /tmp/sample.swift")
+        XCTAssertEqual(LocalizedDiagnostics(language: .french).message(for: DevToolsError.invalidPath("/tmp/project")),
+                       "Impossible de lire le dossier du projet : /tmp/project")
         XCTAssertEqual(finding.rule, .nativeButton)
     }
 }

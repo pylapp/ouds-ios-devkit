@@ -19,10 +19,10 @@ public struct ProjectScanner: Sendable {
         self.configuration = configuration
     }
 
-    /// Scan a directory or explicit files, with paths relative to root.
-    public func scan(root: URL, inputs: [URL] = []) throws -> Report {
+    /// Scan a directory recursively, with paths relative to that directory.
+    public func scan(root: URL) throws -> Report {
         let root = root.standardizedFileURL
-        let paths = try collectFiles(inputs.isEmpty ? [root] : inputs)
+        let paths = try collectFiles(in: root)
         let versions = try detectVersions(root: root)
         let status: VersionStatus = versions.isEmpty ? .unknown :
             (versions == [registry.oudsVersion] ? .compatible : .mismatch)
@@ -61,36 +61,26 @@ public struct ProjectScanner: Sendable {
         Self.defaultExcludedDirectories.union(configuration.excludedDirectories)
     }
 
-    private func collectFiles(_ inputs: [URL]) throws -> [URL] {
-        let manager = FileManager.default
+    private func collectFiles(in root: URL) throws -> [URL] {
         let keys: [URLResourceKey] = [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey]
-        var files = Set<URL>()
-        for input in inputs {
-            let input = input.standardizedFileURL
-            let values = try input.resourceValues(forKeys: Set(keys))
-            if values.isSymbolicLink == true { continue }
-            if values.isRegularFile == true, input.pathExtension == "swift" {
-                files.insert(input)
-            } else if values.isDirectory == true {
-                var traversalError: Error?
-                guard let walker = manager.enumerator(at: input, includingPropertiesForKeys: keys,
-                                                      options: [.skipsHiddenFiles], errorHandler: { _, error in
-                    traversalError = error
-                    return false
-                }) else { throw DevToolsError.invalidPath(input.path) }
-                for case let url as URL in walker {
-                    let info = try url.resourceValues(forKeys: Set(keys))
-                    if info.isSymbolicLink == true || (info.isDirectory == true && excluded.contains(url.lastPathComponent)) {
-                        walker.skipDescendants()
-                    } else if info.isRegularFile == true, url.pathExtension == "swift" {
-                        files.insert(url.standardizedFileURL)
-                    }
-                }
-                if let traversalError { throw traversalError }
-            } else {
-                throw DevToolsError.invalidPath(input.path)
+        let values = try root.resourceValues(forKeys: Set(keys))
+        guard values.isDirectory == true, values.isSymbolicLink != true else { throw DevToolsError.invalidPath(root.path) }
+        var traversalError: Error?
+        guard let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: keys,
+                                                         options: [.skipsHiddenFiles], errorHandler: { _, error in
+            traversalError = error
+            return false
+        }) else { throw DevToolsError.invalidPath(root.path) }
+        var files: [URL] = []
+        for case let url as URL in walker {
+            let info = try url.resourceValues(forKeys: Set(keys))
+            if info.isSymbolicLink == true || (info.isDirectory == true && excluded.contains(url.lastPathComponent)) {
+                walker.skipDescendants()
+            } else if info.isRegularFile == true, url.pathExtension == "swift" {
+                files.append(url.standardizedFileURL)
             }
         }
+        if let traversalError { throw traversalError }
         return files.sorted { $0.path < $1.path }
     }
 

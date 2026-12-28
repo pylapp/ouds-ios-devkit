@@ -13,7 +13,7 @@ struct OUDSLintCommand: CommandPlugin {
         let process = Process()
         process.executableURL = tool.url
         process.currentDirectoryURL = context.package.directoryURL
-        process.arguments = ["scan", "--root", context.package.directoryURL.path] + arguments
+        process.arguments = ["scan"] + arguments
         try process.run()
         process.waitUntilExit()
         if process.terminationStatus != 0 {

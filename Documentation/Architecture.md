@@ -87,8 +87,8 @@ filters are presentation-only. Project configuration controls scan scope and
 OUDS version detection, not rule activation or severity. No dependency on the
 OUDS UI framework, build, network service, compiler index or source upload is required.
 
-The CLI analyses files and project directories. A command plugin runs it on demand;
-a build tool plugin has per-target source access. The Xcode source editor extension
+The CLI recursively analyses one project directory. A command plugin runs it
+on demand; a build tool plugin scans the consuming package during a build. The Xcode source editor extension
 uses XcodeKit to inspect the active unsaved buffer only; it cannot enumerate the
 project or inject custom diagnostics into Xcode. The macOS app obtains access to
 a user-selected directory, uses the same scanner and exposes a local report.

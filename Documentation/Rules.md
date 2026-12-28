@@ -86,6 +86,5 @@ scanned Swift source. If detection is ambiguous, unsupported, or conflicts
 with the explicit reference, omit value-ranked candidates without disabling
 any rule. WhiteLabel is not a reference theme.
 
-Directory exclusions are names, not globs; common generated/dependency directories
-and hidden directories are skipped during recursive traversal. Explicit file
-inputs are analyzed as provided.
+Directory exclusions are names, not globs; common generated/dependency directories,
+hidden directories and symbolic links are skipped during recursive traversal.

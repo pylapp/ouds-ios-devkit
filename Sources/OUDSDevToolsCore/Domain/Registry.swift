@@ -69,7 +69,7 @@ public enum DevToolsError: LocalizedError {
         switch self {
         case .missingRegistry: return "The bundled OUDS registry is missing."
         case .invalidRegistry: return "Unsupported or invalid registry schema."
-        case .invalidPath(let path): return "Cannot read Swift source or directory: \(path)"
+        case .invalidPath(let path): return "Cannot read project directory: \(path)"
         }
     }
 }

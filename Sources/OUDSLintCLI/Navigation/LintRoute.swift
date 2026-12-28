@@ -23,6 +23,7 @@ enum LintCommandError: Error {
     case unknownCommand(String)
     case missingValue(String)
     case invalidFormat
+    case multipleDirectories
     case unknownOption(String)
 }
 
@@ -51,7 +52,6 @@ struct LintCommandParser {
                 return arguments[index]
             }
             switch argument {
-            case "--root": options.request.root = try value()
             case "--format":
                 guard let output = OutputFormat(rawValue: try value()) else {
                     throw LintCommandError.invalidFormat
@@ -61,11 +61,16 @@ struct LintCommandParser {
             case "--registry": options.request.registry = try value()
             case "--stamp": options.stamp = try value()
             case "--":
-                options.request.inputs += arguments.dropFirst(index + 1)
+                let paths = arguments.dropFirst(index + 1)
+                guard paths.count <= (options.request.directory == nil ? 1 : 0) else {
+                    throw LintCommandError.multipleDirectories
+                }
+                if let path = paths.first { options.request.directory = path }
                 return options
             default:
                 guard !argument.hasPrefix("-") else { throw LintCommandError.unknownOption(argument) }
-                options.request.inputs.append(argument)
+                guard options.request.directory == nil else { throw LintCommandError.multipleDirectories }
+                options.request.directory = argument
             }
             index += 1
         }

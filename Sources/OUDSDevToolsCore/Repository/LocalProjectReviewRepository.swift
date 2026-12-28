@@ -9,9 +9,9 @@ import Foundation
 public struct LocalProjectReviewRepository: Sendable {
     public init() {}
 
-    public func scan(root: URL, inputs: [URL] = [], configurationURL: URL? = nil, registryURL: URL? = nil) throws -> Report {
+    public func scan(root: URL, configurationURL: URL? = nil, registryURL: URL? = nil) throws -> Report {
         let registry = try registryURL.map { try Registry.load(from: $0) } ?? Registry.bundled()
         let configuration = try configurationURL.map { try Configuration.load(from: $0) } ?? Configuration.loadIfPresent(in: root)
-        return try ProjectScanner(registry: registry, configuration: configuration).scan(root: root, inputs: inputs)
+        return try ProjectScanner(registry: registry, configuration: configuration).scan(root: root)
     }
 }

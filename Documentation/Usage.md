@@ -10,13 +10,13 @@ See the individual READMEs for the quick start:
 ```sh
 swift run ouds-lint scan --help
 swift run ouds-lint registry
-swift run ouds-lint scan --root /path/to/your/project --format xcode
+swift run ouds-lint scan /path/to/your/project --format xcode
 ```
 
-The scanner accepts directories or individual Swift files. A single directory
-is inferred as the project root; with `--root`, finding paths and version
-discovery are anchored there while explicit inputs resolve from the current
-working directory. Use `--` before explicit inputs that start with a hyphen.
+The scanner recursively reviews one directory, defaulting to the current
+working directory. Configuration, OUDS version discovery and relative finding
+paths are anchored to that directory. Use `--` before a directory whose name
+starts with a hyphen.
 
 The default text format contains paths, line and column numbers, rule IDs,
 explanations and optional API candidates, including the compared theme values
@@ -43,9 +43,9 @@ release is tagged.
 
 - The [command plugin](../Plugins/OUDSLintCommand) scans the consuming package
   on demand.
-- The [build-tool plugin](../Plugins/OUDSLintBuildTool) reviews only the
-  attached target's Swift files. It writes a small completion stamp in the
-  plugin work directory.
+- The [build-tool plugin](../Plugins/OUDSLintBuildTool) recursively reviews the
+  consuming package. Attach it to one target per package to avoid redundant
+  scans. It writes a small completion stamp in the plugin work directory.
 
 Both are exercised against a real SwiftUI consuming package in macOS CI.
 Build-plugin incremental behavior and permissions in additional toolchains

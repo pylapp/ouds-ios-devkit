@@ -10,15 +10,10 @@ struct FileLintRepository: LintRepository {
     private let projectRepository = LocalProjectReviewRepository()
 
     func scan(_ request: LintScanRequest) throws -> LintProjectReview {
-        let inferredRoot: String? = request.inputs.count == 1 ? request.inputs.first.flatMap { path in
-            var directory: ObjCBool = false
-            return FileManager.default.fileExists(atPath: path, isDirectory: &directory) && directory.boolValue ? path : nil
-        } : nil
-        let root = URL(fileURLWithPath: request.root ?? inferredRoot ?? FileManager.default.currentDirectoryPath,
+        let root = URL(fileURLWithPath: request.directory ?? FileManager.default.currentDirectoryPath,
                        isDirectory: true).standardizedFileURL
         let report = try projectRepository.scan(
             root: root,
-            inputs: request.inputs.map { URL(fileURLWithPath: $0) },
             configurationURL: request.configuration.map { URL(fileURLWithPath: $0) },
             registryURL: request.registry.map { URL(fileURLWithPath: $0) }
         )

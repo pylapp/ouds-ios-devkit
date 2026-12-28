@@ -102,7 +102,7 @@ public struct LocalizedDiagnostics {
         case .invalidRegistry:
             return catalog.text("Unsupported or invalid registry schema.")
         case .invalidPath(let path):
-            return catalog.format("Cannot read Swift source or directory: %@", path)
+            return catalog.format("Cannot read project directory: %@", path)
         }
     }
 }

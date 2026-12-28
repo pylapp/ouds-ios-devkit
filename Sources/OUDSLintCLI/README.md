@@ -22,13 +22,14 @@ from this checkout.
 
 ```sh
 swift run ouds-lint scan /path/to/your/project
-swift run ouds-lint scan --root /path/to/your/project --format json > report.json
+swift run ouds-lint scan /path/to/your/project --format json > report.json
 ```
 
 ![OUDS Lint advisory diagnostics from macOS CI](../../Documentation/Images/lint-output.png)
 
 *Actual command-plugin output from the [macOS CI fixture](https://github.com/pylapp/ouds-ios-devtools/actions/runs/52161356698), rendered for readability (excerpt).*
 
+The scanner reviews one directory recursively, defaulting to the current directory.
 All rules are active and non-blocking. Exit status `0` means a successful
 scan; `2` means a usage or operational failure.
 
@@ -46,7 +47,7 @@ Run the command plugin from the consuming package's root:
 swift package plugin ouds-lint
 ```
 
-For build-time review, attach the build-tool plugin to a Swift target:
+For build-time review of the entire package, attach the build-tool plugin to one Swift target:
 
 ```swift
 .target(

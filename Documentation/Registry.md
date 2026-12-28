@@ -70,7 +70,7 @@ or compiler types. If the theme cannot be uniquely identified, an explicit
 contradicts it. Multiple themes, custom providers, unsupported themes
 (including WhiteLabel), or conflicting evidence suppress value suggestions
 without suppressing findings. This also applies when the theme is outside the
-scanned inputs. The report records both the detected names and chosen reference.
+scanned directory. The report records both the detected names and chosen reference.
 
 The Xcode extension only analyzes an active buffer, so it deliberately does not
 assert an OUDS version or offer API candidates.

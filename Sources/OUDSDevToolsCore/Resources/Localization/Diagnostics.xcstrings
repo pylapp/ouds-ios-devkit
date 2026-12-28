@@ -1,19 +1,19 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Cannot read Swift source or directory: %@": {
+    "Cannot read project directory: %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cannot read Swift source or directory: %@"
+            "value": "Cannot read project directory: %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de lire la source Swift ou le dossier : %@"
+            "value": "Impossible de lire le dossier du projet : %@"
           }
         }
       }
