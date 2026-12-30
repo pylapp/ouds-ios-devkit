@@ -77,7 +77,8 @@ available under `OUDSDevToolsCore`.
 
 The registry lists discoverable API symbols and source-resolved stock token
 values, not automatic substitutions. A small, reviewable mapping connects
-native UI constructs to possible OUDS components. A shared domain ranker
+native UI constructs to possible OUDS components and verified SwiftUI extension
+overloads. A shared domain ranker
 filters token candidates by semantic use, then compares resolved context
 values only in the app's uniquely detected or explicitly configured stock
 theme; absent or ambiguous values do not produce guessed matches.
@@ -94,7 +95,8 @@ project or inject custom diagnostics into Xcode. The macOS app obtains access to
 a user-selected directory, uses the same scanner and exposes a local report.
 
 Findings include stable rule IDs, severity, relative path, one-based line and
-UTF-8 column, explanation and optional review candidates with value-match evidence. Treat
+UTF-8 column, explanation and optional review candidates with value-match evidence
+and separate verified modifier signatures. Treat
 candidates as advisory. A numeric equality is not enough to determine a
 semantic token.
 

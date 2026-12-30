@@ -21,8 +21,10 @@ paths are anchored to that directory. Use `--` before a directory whose name
 starts with a hyphen.
 
 The default text format contains paths, line and column numbers, rule IDs,
-explanations and optional API candidates, including the compared theme values
-for value-ranked tokens. Optional `--format json` produces a deterministic
+explanations and optional API candidates, including verified modifier signatures
+and the compared theme values for value-ranked tokens. The `registry` command
+reports the public SwiftUI extension member count alongside the existing catalog
+counts. Optional `--format json` produces a deterministic
 report; `--format xcode` emits file/line/column warning diagnostics.
 
 All rules are active. A successful scan returns `0`, regardless of the number
@@ -70,7 +72,7 @@ enumerate project files or apply automatic fixes.
 
 Inspector obtains access to a user-selected project directory, scans it locally,
 and displays file locations, rule IDs, explanations and optional API candidates
-with value comparisons in the finding tooltip.
+with value comparisons and verified modifier signatures in the finding tooltip.
 Search and rule filters affect only the displayed report, never the scan.
 Inspector reads the same optional project configuration as Lint.
 Reports and directory permissions are not persisted between launches.

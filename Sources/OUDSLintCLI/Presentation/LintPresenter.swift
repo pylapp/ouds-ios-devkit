@@ -50,6 +50,7 @@ struct LintPresenter {
         line(catalog.format("OUDS %@ — %lld components, %lld semantic token declarations, %lld themes",
                             registry.oudsVersion, Int64(registry.components.count), Int64(registry.tokens.count), Int64(registry.themes.count)))
         line(catalog.format("%lld raw token declarations in %lld namespaces", Int64(registry.rawTokens.count), Int64(registry.rawTokenTypes.count)))
+        line(catalog.format("%lld public SwiftUI extension members", Int64(registry.extensionMembers.count)))
     }
 
     func showReview(_ review: LintProjectReview, format: OutputFormat) throws {
@@ -66,7 +67,7 @@ struct LintPresenter {
                 // Xcode requires the English diagnostic severity keyword.
                 let severity = format == .xcode ? finding.severity.rawValue : catalog.text(finding.severity.rawValue)
                 line("\(path):\(finding.line):\(finding.column): \(severity): [\(finding.rule.rawValue)] \(diagnostics.message(for: finding))")
-                if format == .text && !finding.candidates.isEmpty {
+                if format == .text && !finding.displayCandidates.isEmpty {
                     line("  " + catalog.format("Review candidates: %@", finding.displayCandidates.joined(separator: ", ")))
                 }
             }

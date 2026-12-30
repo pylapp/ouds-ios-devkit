@@ -25,7 +25,7 @@ public struct Analyzer: Sendable {
         let visitor = RuleVisitor(
             registry: registry,
             converter: SourceLocationConverter(fileName: path, tree: tree),
-            path: path, includeCandidates: includeCandidates, referenceTheme: referenceTheme
+            path: path, includeCandidates: includeCandidates, referenceTheme: referenceTheme, hasSwiftUIImport: imports.hasSwiftUIImport
         )
         visitor.walk(tree)
         var seen = Set<String>()
@@ -35,9 +35,11 @@ public struct Analyzer: Sendable {
 
 private final class ImportVisitor: SyntaxVisitor {
     var hasUIImport = false
+    var hasSwiftUIImport = false
 
     override func visit(_ node: ImportDeclSyntax) -> SyntaxVisitorContinueKind {
         if let module = node.path.first?.name.text {
+            hasSwiftUIImport = hasSwiftUIImport || module == "SwiftUI" || module.hasPrefix("OUDS")
             hasUIImport = hasUIImport || ["SwiftUI", "UIKit", "AppKit"].contains(module) || module.hasPrefix("OUDS")
         }
         return .skipChildren
@@ -50,25 +52,27 @@ private final class RuleVisitor: SyntaxVisitor {
     let path: String
     let includeCandidates: Bool
     let ranker: TokenRanker
+    let modifiers: ModifierRecommendations
     var findings: [Finding] = []
 
     init(registry: Registry, converter: SourceLocationConverter,
-         path: String, includeCandidates: Bool, referenceTheme: String?) {
+         path: String, includeCandidates: Bool, referenceTheme: String?, hasSwiftUIImport: Bool) {
         self.registry = registry
         self.converter = converter
         self.path = path
         self.includeCandidates = includeCandidates
         ranker = TokenRanker(registry: registry, referenceTheme: referenceTheme)
+        modifiers = ModifierRecommendations(registry: registry, enabled: includeCandidates && hasSwiftUIImport)
         super.init(viewMode: .sourceAccurate)
     }
 
     private func emit(_ rule: Rule, at node: some SyntaxProtocol, _ message: String,
-                      candidates: [String] = [], matches: [TokenMatch] = []) {
+                      candidates: [String] = [], matches: [TokenMatch] = [], modifierCandidates: [String] = []) {
         let location = converter.location(for: node.positionAfterSkippingLeadingTrivia)
         let names = matches.isEmpty ? candidates : matches.map(\.name)
         findings.append(Finding(rule: rule, path: path, line: location.line, column: location.column,
                                 message: message, candidates: includeCandidates ? names : [],
-                                tokenMatches: includeCandidates ? matches : []))
+                                tokenMatches: includeCandidates ? matches : [], modifierCandidates: includeCandidates ? modifierCandidates : []))
     }
 
     private func tokens(_ category: String, prefixes: [String], value: Double?) -> [TokenMatch] {
@@ -84,7 +88,7 @@ private final class RuleVisitor: SyntaxVisitor {
         case "background": prefixes = ["bg", "surface"]
         case "fill": prefixes = ["surface"]
         case "stroke", "strokeBorder", "border": prefixes = ["border"]
-        case "tint": prefixes = ["action"]
+        case "tint", "accentColor": prefixes = ["action"]
         default: return []
         }
         return ranker.color(value, prefixes: prefixes)
@@ -307,24 +311,27 @@ private final class RuleVisitor: SyntaxVisitor {
                 prefixes = ["fixed", "scaled"]
                 input = value("minLength")
             }
+            let matches = tokens("spaces", prefixes: prefixes, value: input)
             emit(.spacing, at: site, "Review hard-coded spacing; use a semantic spacing token when appropriate.",
-                 matches: tokens("spaces", prefixes: prefixes, value: input))
+                 matches: matches, modifierCandidates: modifiers.padding(node, matches: matches))
         }
 
-        if ["foregroundStyle", "foregroundColor", "background", "tint", "fill", "stroke", "strokeBorder", "border"].contains(called),
+        if ["foregroundStyle", "foregroundColor", "background", "tint", "accentColor", "fill", "stroke", "strokeBorder", "border"].contains(called),
            mightBeModifier, args.contains(where: { isNamedColorExpression($0.expression) }) {
             let color = args.compactMap { colorLiteral($0.expression) }.first
             emit(.color, at: site, "Review a built-in SwiftUI color; choose an OUDS color by semantic intent.",
-                 matches: colors(color, context: called))
+                 matches: colors(color, context: called),
+                 modifierCandidates: args.first.map { isNamedColorExpression($0.expression) } == true ? modifiers.color(node) : [])
         }
         if ["Color", "UIColor", "NSColor", "CGColor"].contains(called), isNativeCall(node.calledExpression) {
+            let recommendations = called == "Color" ? modifiers.enclosingModifier(for: node).map { modifiers.color($0) } ?? [] : []
             let hex = args.map { hexLiteral($0.expression, label: $0.label?.text ?? "") }.first { $0.recognized }
             if let hex {
                 emit(.color, at: site, "Review a hard-coded hexadecimal color; choose an OUDS semantic color when appropriate.",
-                     matches: colors(hex.rgba, context: outerColorContext(node)))
+                     matches: colors(hex.rgba, context: outerColorContext(node)), modifierCandidates: recommendations)
             } else if numeric(["red", "srgbRed", "green", "blue", "white", "hue", "saturation", "brightness", "opacity", "alpha"]) {
                 emit(.color, at: site, "Review a numeric color initializer; choose an OUDS semantic color when appropriate.",
-                     matches: colors(called == "Color" ? rgbLiteral(args) : nil, context: outerColorContext(node)))
+                     matches: colors(called == "Color" ? rgbLiteral(args) : nil, context: outerColorContext(node)), modifierCandidates: recommendations)
             }
         }
 
@@ -342,10 +349,14 @@ private final class RuleVisitor: SyntaxVisitor {
             } else if fontSize == nil {
                 matches = tokens("fonts", prefixes: ["weight"], value: weight)
             }
-            emit(.typography, at: site, "Review a hard-coded font; use OUDS typography tokens or components.", matches: matches)
+            let recommendations = ["system", "custom", "Font"].contains(called)
+                ? modifiers.enclosingModifier(for: node).map { modifiers.font($0, matches: matches) } ?? [] : []
+            emit(.typography, at: site, "Review a hard-coded font; use OUDS typography tokens or components.",
+                 matches: matches, modifierCandidates: recommendations)
         }
         if called == "font", mightBeModifier, args.contains(where: { isFontStyle($0.expression) }) {
-            emit(.typography, at: site, "Review a hard-coded font; use OUDS typography tokens or components.")
+            emit(.typography, at: site, "Review a hard-coded font; use OUDS typography tokens or components.",
+                 modifierCandidates: modifiers.font(node))
         }
         if called == "Weight", mightBeModifier, let base = member?.base, name(base) == "Font", numeric(["weight"]) {
             emit(.typography, at: site, "Review a hard-coded font weight or style.",
@@ -368,7 +379,7 @@ private final class RuleVisitor: SyntaxVisitor {
             let isWidth = ["border", "stroke", "strokeBorder", "StrokeStyle"].contains(called)
             let input = value(called == "border" ? "width" : (isWidth ? "lineWidth" : (called == "RoundedRectangle" ? "cornerRadius" : "")))
             emit(.border, at: site, "Review a hard-coded border width or corner radius.",
-                 matches: tokens("borders", prefixes: [isWidth ? "width" : "radius"], value: input))
+                 matches: tokens("borders", prefixes: [isWidth ? "width" : "radius"], value: input), modifierCandidates: modifiers.border(node))
         }
         if called == "opacity", mightBeModifier, numeric([""]) {
             emit(.opacity, at: site, "Review a hard-coded opacity.",
@@ -387,7 +398,8 @@ private final class RuleVisitor: SyntaxVisitor {
                 }
                 matches = ranker.composite(category: "elevations", fields: fields)
             }
-            emit(.elevation, at: site, "Review a hard-coded shadow; consider OUDS elevation tokens.", matches: matches)
+            emit(.elevation, at: site, "Review a hard-coded shadow; consider OUDS elevation tokens.",
+                 matches: matches, modifierCandidates: modifiers.shadow(node))
         }
         if ["EdgeInsets", "UIEdgeInsets", "NSEdgeInsets"].contains(called), isNativeCall(node.calledExpression),
            numeric(["top", "leading", "left", "bottom", "trailing", "right"]) {
@@ -451,7 +463,7 @@ private final class RuleVisitor: SyntaxVisitor {
         guard let argument = node.parent?.as(LabeledExprSyntax.self),
               let call = argument.parent?.parent?.as(FunctionCallExprSyntax.self),
               let called = name(call.calledExpression) else { return false }
-        return ["foregroundStyle", "foregroundColor", "background", "tint", "fill", "stroke", "strokeBorder", "border"].contains(called)
+        return ["foregroundStyle", "foregroundColor", "background", "tint", "accentColor", "fill", "stroke", "strokeBorder", "border"].contains(called)
     }
 
     override func visit(_ node: MemberAccessExprSyntax) -> SyntaxVisitorContinueKind {

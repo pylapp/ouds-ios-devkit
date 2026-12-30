@@ -3,9 +3,24 @@
 The first bundled catalog describes the OUDS iOS 4.0.0 release, commit
 [f14d9bc78b67922611e062ad3abb721f20ff174a](https://github.com/Orange-OpenSource/ouds-ios/tree/f14d9bc78b67922611e062ad3abb721f20ff174a).
 It is generated from public SwiftUI view declarations, public theme types, the
-theme contract, semantic token protocol properties, and every public raw-token declaration in
-the core and brand namespaces. Upstream OUDS iOS is copyright Orange SA and distributed under the MIT
+theme contract, semantic token protocol properties, every public raw-token declaration in
+the core and brand namespaces, and public extension members of recognized SwiftUI types
+from Components, Foundations and ThemesContract. Upstream OUDS iOS is copyright Orange SA and distributed under the MIT
 license ([upstream license](https://github.com/Orange-OpenSource/ouds-ios/blob/4.0.0/LICENSE)).
+
+Registry schema 4 includes 89 public SwiftUI extension members, 67 of them on
+`View`. It preserves overloads as separate declaration records, including the
+receiver, method/property/initializer kind, static flag, normalized signature,
+parameter labels and types, default-argument presence, accepted token types and
+source path. Other inventoried receivers are `Shape`, `Divider`, `Color`,
+`Font`, `Font.Weight`, `DynamicTypeSize` and `EnvironmentValues`.
+For example, the two `View.background` overloads remain distinct.
+
+The extraction is intentionally source-based. It excludes internal directories,
+documentation samples, non-public members and local declarations; it does not
+resolve compiler types, availability, deprecations, platform conditions or all
+possible Swift extension syntax. A public declaration is not proof that an API
+is available for every platform or deployment target.
 
 The registry stores names, categories, types, source paths and **resolved
 default token values** for Orange, Orange Compact, Sosh and Wireframe.
@@ -35,8 +50,8 @@ RGBA colors and known typography/elevation constructors). It preserves
 light/dark and compact/regular contexts, including composite fields. Unsupported or incomplete expressions are omitted, not inferred from
 comments or token names. The values describe the stock upstream providers, not
 arbitrary Swift evaluation or custom theme tuning. The registry does not
-contain upstream implementation code, component initializers, availability,
-deprecations or every public symbol.
+contain upstream implementation code, component initializers (outside the
+recognized extension members), availability, deprecations or every public symbol.
 
 ## Regenerate (maintainer-only)
 
@@ -56,8 +71,8 @@ with the design-system team before shipping.
 
 The project scanner recognizes ordinary root and Xcode-workspace
 `Package.resolved` locations (including the older nested pin format).
-API candidates are available only when OUDS version discovery or an explicit
-project configuration identifies an exact matching registry. Unversioned pins
+API candidates (including extension signatures) are available only when OUDS
+version discovery or an explicit project configuration identifies an exact matching registry. Unversioned pins
 and multiple conflicting versions are treated as a mismatch. Version inference
 does not inspect arbitrary nested workspaces or resolve dependencies.
 

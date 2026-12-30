@@ -29,6 +29,98 @@ final class AnalyzerTests: XCTestCase {
         XCTAssertNotNil(registry.tokenValues.numeric["grids.compactColumnGap"])
     }
 
+    func testRegistryContainsVerifiedSwiftUIExtensionOverloads() throws {
+        let registry = try Registry.bundled()
+        XCTAssertEqual(registry.schemaVersion, 4)
+        XCTAssertEqual(registry.extensionMembers.count, 89)
+        XCTAssertEqual(registry.extensionMembers.filter { $0.extendedType == "View" }.count, 67)
+        let simple = registry.extensionMethods(on: "View", named: "background", labels: ["_"], accepting: "MultipleColorSemanticToken")
+        let shaped = registry.extensionMethods(on: "View", named: "background", labels: ["_", "in"], accepting: "MultipleColorSemanticToken")
+        XCTAssertEqual(simple.map(\.signature), ["background(_ color: MultipleColorSemanticToken) -> some View"])
+        XCTAssertEqual(shaped.count, 1)
+        XCTAssertEqual(shaped.first?.parameters.last?.hasDefault, true)
+        XCTAssertEqual(shaped.first?.sourcePath, "OUDS/Core/Components/Sources/_/Public/Extensions/View+Color.swift")
+        XCTAssertTrue(registry.extensionMethods(on: "View", named: "background", labels: ["_", "alignment"]).isEmpty)
+        XCTAssertTrue(registry.extensionMethods(on: "View", named: "background", labels: ["_"], accepting: "SpaceSemanticToken").isEmpty)
+        XCTAssertTrue(registry.extensionMethods(on: "View", named: "isInLandscapeViewport", labels: []).isEmpty)
+        XCTAssertTrue(registry.extensionMembers.contains { $0.extendedType == "EnvironmentValues" && $0.name == "theme" })
+        XCTAssertTrue(registry.extensionMembers.contains { $0.extendedType == "Color" && $0.kind == .initializer })
+        XCTAssertTrue(registry.extensionMembers.contains { $0.name == "padding" && $0.tokenTypes == ["MultipleSpaceSemanticToken"] })
+    }
+
+    func testModifierRecommendationsKeepTokenEvidenceAndSelectCorrectOverload() throws {
+        let analyzer = try Analyzer(registry: Registry.bundled(), referenceTheme: "OrangeTheme")
+        let source = """
+        import SwiftUI
+        Text("A").foregroundColor(.black)
+        Text("B").foregroundStyle(.red)
+        Text("C").background(Color(red: 1, green: 0.4745098039, blue: 0))
+        Text("D").background(.red, in: RoundedRectangle(cornerRadius: 8))
+        Text("E").background(Color(hexadecimalCode: "#FF7900")!)
+        Text("F").shadow(color: .black, radius: 2, x: 0, y: 1)
+        Circle().fill(.red)
+        Text("G").font(.title)
+        Text("H").font(.system(size: 14, weight: .regular))
+        Text("I").border(.red, width: 2)
+        Text("J").tint(.orange)
+        Text("K").accentColor(.orange)
+        """
+        let findings = analyzer.analyze(source: source, path: "View.swift", includeCandidates: true)
+        func modifiers(on line: Int) -> [String] {
+            findings.filter { $0.line == line }.flatMap(\.modifierCandidates)
+        }
+        XCTAssertEqual(modifiers(on: 2), ["View.foregroundColor(_ color: MultipleColorSemanticToken) -> some View"])
+        XCTAssertEqual(modifiers(on: 3), ["View.foregroundStyle(_ color: MultipleColorSemanticToken) -> some View"])
+        XCTAssertEqual(modifiers(on: 4), ["View.background(_ color: MultipleColorSemanticToken) -> some View"])
+        XCTAssertEqual(modifiers(on: 5).count, 1)
+        XCTAssertTrue(modifiers(on: 5).contains { $0.contains("in shape: some Shape") })
+        XCTAssertEqual(modifiers(on: 6), modifiers(on: 4))
+        XCTAssertEqual(modifiers(on: 7), ["View.shadow(_ elevation: MultipleElevationCompositeRawToken) -> some View"])
+        XCTAssertTrue(modifiers(on: 8).contains { $0.hasPrefix("Shape.fill(") })
+        XCTAssertTrue(modifiers(on: 9).contains { $0.hasPrefix("View.font(") })
+        XCTAssertTrue(modifiers(on: 10).contains { $0.hasPrefix("View.font(") })
+        XCTAssertTrue(modifiers(on: 10).contains { $0.hasPrefix("View.bodyDefaultMedium(") })
+        XCTAssertTrue(modifiers(on: 11).contains { $0.hasPrefix("View.border(style:") })
+        XCTAssertTrue(modifiers(on: 12).contains { $0.hasPrefix("View.tint(") })
+        XCTAssertTrue(modifiers(on: 13).contains { $0.hasPrefix("View.accentColor(") })
+        let color = try XCTUnwrap(findings.first { $0.line == 4 && $0.rule == .color })
+        XCTAssertTrue(color.candidates.contains("colors.surfaceBrandPrimary"))
+        XCTAssertTrue(color.tokenMatches.allSatisfy(\.exact))
+        XCTAssertTrue(color.displayCandidates.contains { $0.hasPrefix("View.background(") })
+        XCTAssertTrue(color.displayCandidates.contains { $0.contains("OrangeTheme.") })
+        XCTAssertTrue(analyzer.analyze(source: source, path: "View.swift").allSatisfy { $0.modifierCandidates.isEmpty })
+    }
+
+    func testModifierRecommendationsAreConservativeAndVersionGated() throws {
+        let registry = try Registry.bundled()
+        let analyzer = Analyzer(registry: registry)
+        let source = """
+        import SwiftUI
+        Text("A").foregroundStyle(.red, .blue)
+        Text("B").background(.red, alignment: .leading)
+        Text("C").foregroundStyle(theme.colors.contentDefault)
+        Text("D").shadow(theme.elevations.raised)
+        Text("E").padding(.horizontal, 16)
+        Text("F").opacity(0.5)
+        Text("G").foregroundStyle(.red)
+        """
+        let findings = analyzer.analyze(source: source, path: "View.swift", includeCandidates: true)
+        XCTAssertTrue(findings.filter { $0.line < 8 }.allSatisfy { $0.modifierCandidates.isEmpty })
+        let foreground = try XCTUnwrap(findings.first { $0.line == 8 })
+        XCTAssertTrue(foreground.tokenMatches.isEmpty)
+        XCTAssertFalse(foreground.modifierCandidates.isEmpty)
+        let uiKit = analyzer.analyze(source: "import UIKit\ncustom.background(.red)", path: "UIKit.swift", includeCandidates: true)
+        XCTAssertTrue(uiKit.allSatisfy { $0.modifierCandidates.isEmpty })
+
+        // A mapping must not fabricate a signature missing from the selected registry.
+        let encoded = try JSONEncoder().encode(registry)
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        object["extensionMembers"] = []
+        let stripped = try JSONDecoder().decode(Registry.self, from: JSONSerialization.data(withJSONObject: object))
+        let missing = Analyzer(registry: stripped).analyze(source: source, path: "View.swift", includeCandidates: true)
+        XCTAssertTrue(missing.allSatisfy { $0.modifierCandidates.isEmpty })
+    }
+
     func testRulesAndCandidateGating() throws {
         let registry = try Registry.bundled()
         let analyzer = Analyzer(registry: registry)

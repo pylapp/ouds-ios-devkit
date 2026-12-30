@@ -17,6 +17,7 @@ import re
 import subprocess
 
 from resolve_token_values import raw_inventory, token_values
+from swiftui_extensions import extension_members
 
 ROOT = Path("OUDS/Core")
 CATEGORIES = {
@@ -74,9 +75,10 @@ def inventory(root: Path, version: str, commit: str) -> dict:
                            "protocolName": protocol[1], "sourcePath": path.relative_to(root).as_posix()}
     if not all((components, themes, raw_types, tokens)):
         raise ValueError("Empty inventory; check upstream source layout before publishing")
-    return {"schemaVersion": 3, "oudsVersion": version, "sourceCommit": commit,
+    return {"schemaVersion": 4, "oudsVersion": version, "sourceCommit": commit,
             "components": [components[k] for k in sorted(components)],
             "themes": [themes[k] for k in sorted(themes)],
+            "extensionMembers": extension_members(root),
             "rawTokenTypes": sorted(raw_types),
             "rawTokens": raw_inventory(root, raw_files),
             "tokens": [tokens[k] for k in sorted(tokens)],
@@ -115,7 +117,8 @@ def main():
     # Compact, deterministic output with one line per record category.
     args.output.write_text(render(result) + "\n", encoding="utf-8")
     print(f"{len(result['components'])} components, {len(result['tokens'])} semantic token declarations, "
-          f"{len(result['themes'])} themes, {len(result['rawTokenTypes'])} raw-token types")
+          f"{len(result['themes'])} themes, {len(result['rawTokenTypes'])} raw-token types, "
+          f"{len(result['extensionMembers'])} SwiftUI extension members")
 
 
 if __name__ == "__main__":

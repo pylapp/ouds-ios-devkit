@@ -18,6 +18,23 @@
         }
       }
     },
+    "%lld public SwiftUI extension members": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld public SwiftUI extension members"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld membres publics des extensions SwiftUI"
+          }
+        }
+      }
+    },
     "%lld raw token declarations in %lld namespaces": {
       "extractionState": "manual",
       "localizations": {

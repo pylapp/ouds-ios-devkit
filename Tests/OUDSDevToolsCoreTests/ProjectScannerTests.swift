@@ -11,7 +11,7 @@ final class ProjectScannerTests: XCTestCase {
     func testProjectVersionAndExclusions() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
-        let source = "import SwiftUI\nButton(\"Go\") {}\n"
+        let source = "import SwiftUI\nButton(\"Go\") {}\nText(\"Color\").foregroundStyle(.red)\n"
         try FileManager.default.createDirectory(at: root.appendingPathComponent("Sources"), withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: root.appendingPathComponent("Generated"), withIntermediateDirectories: true)
         try source.write(to: root.appendingPathComponent("Sources/Main.swift"), atomically: true, encoding: .utf8)
@@ -19,7 +19,7 @@ final class ProjectScannerTests: XCTestCase {
         let scanner = try ProjectScanner(registry: Registry.bundled())
         let unknown = try scanner.scan(root: root)
         XCTAssertEqual(unknown.versionStatus, .unknown)
-        XCTAssertTrue(unknown.findings.allSatisfy { $0.candidates.isEmpty })
+        XCTAssertTrue(unknown.findings.allSatisfy { $0.displayCandidates.isEmpty })
         let resolved = #"""
         {"version":3,"pins":[{"identity":"ouds-ios","location":"https://github.com/Orange-OpenSource/ouds-ios.git","state":{"version":"4.0.0"}}]}
         """#
@@ -29,11 +29,13 @@ final class ProjectScannerTests: XCTestCase {
         XCTAssertEqual(exact.versionStatus, .compatible)
         XCTAssertEqual(exact.findings.first?.path, "Sources/Main.swift")
         XCTAssertEqual(exact.findings.first?.candidates, ["OUDSButton"])
+        XCTAssertEqual(exact.schemaVersion, 3)
+        XCTAssertTrue(exact.findings.contains { $0.modifierCandidates.contains(where: { $0.hasPrefix("View.foregroundStyle(") }) })
         try resolved.replacingOccurrences(of: "4.0.0", with: "3.0.0")
             .write(to: root.appendingPathComponent("Package.resolved"), atomically: true, encoding: .utf8)
         let mismatch = try scanner.scan(root: root)
         XCTAssertEqual(mismatch.versionStatus, .mismatch)
-        XCTAssertTrue(mismatch.findings.allSatisfy { $0.candidates.isEmpty })
+        XCTAssertTrue(mismatch.findings.allSatisfy { $0.displayCandidates.isEmpty })
         XCTAssertFalse(try mismatch.jsonData().isEmpty)
     }
 

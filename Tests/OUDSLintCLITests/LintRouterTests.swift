@@ -127,6 +127,24 @@ final class LintRouterTests: XCTestCase {
         XCTAssertEqual(englishJSON.output, frenchJSON.output)
     }
 
+    func testRegistryAndModifierOnlyCandidatesAppearInHumanAndJSONOutput() throws {
+        let registryConsole = ConsoleStub()
+        XCTAssertEqual(makeRouter(RepositoryStub(), registryConsole).run(arguments: ["registry"]), 0)
+        XCTAssertTrue(String(decoding: registryConsole.output, as: UTF8.self).contains("89 public SwiftUI extension members"))
+        let analyzer = try Analyzer(registry: Registry.bundled())
+        let source = "import SwiftUI\nText(\"Hello\").foregroundStyle(.red)"
+        let findings = analyzer.analyze(source: source, path: "View.swift", includeCandidates: true)
+        let report = Report(schemaVersion: 3, registryVersion: "4.0.0", detectedOUDSVersions: ["4.0.0"],
+                            versionStatus: .compatible, filesScanned: 1, findings: findings)
+        XCTAssertTrue(findings.first?.candidates.isEmpty == true)
+        let review = LintProjectReview(root: URL(fileURLWithPath: "/review", isDirectory: true), report: report)
+        let textConsole = ConsoleStub()
+        try LintPresenter(console: textConsole, language: .english).showReview(review, format: .text)
+        XCTAssertTrue(String(decoding: textConsole.output, as: UTF8.self).contains("View.foregroundStyle(_ color: MultipleColorSemanticToken)"))
+        let json = try JSONDecoder().decode(Report.self, from: report.jsonData())
+        XCTAssertEqual(json.findings.first?.modifierCandidates, findings.first?.modifierCandidates)
+    }
+
     private func makeRouter(_ repository: RepositoryStub, _ console: ConsoleStub, language: DevToolsLanguage = .english) -> LintRouter {
         LintRouter(parser: LintCommandParser(), useCases: LintUseCases(repository: repository), presenter: LintPresenter(console: console, language: language))
     }
@@ -146,7 +164,7 @@ private final class RepositoryStub: LintRepository {
         if shouldFail { throw CocoaError(.fileReadNoSuchFile) }
         let finding = Finding(rule: .nativeButton, path: "Sample.swift", line: 2, column: 1,
                               message: "Review native Button usage; an OUDS component may be appropriate.", candidates: ["OUDSButton"])
-        let report = Report(schemaVersion: 2, registryVersion: "4.0.0", detectedOUDSVersions: ["4.0.0"],
+        let report = Report(schemaVersion: 3, registryVersion: "4.0.0", detectedOUDSVersions: ["4.0.0"],
                             versionStatus: .compatible, filesScanned: 1, findings: [finding])
         return LintProjectReview(root: URL(fileURLWithPath: "/review", isDirectory: true), report: report)
     }

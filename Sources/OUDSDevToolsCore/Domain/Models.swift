@@ -57,12 +57,15 @@ public struct Finding: Codable, Sendable, Identifiable, Equatable {
     /// Advisory API names, not replacement code.
     public let candidates: [String]
     public let tokenMatches: [TokenMatch]
+    /// Verified extension signatures for review, not executable replacements.
+    public let modifierCandidates: [String]
 
     public var displayCandidates: [String] {
-        tokenMatches.isEmpty ? candidates : tokenMatches.map(\.displayName)
+        (tokenMatches.isEmpty ? candidates : tokenMatches.map(\.displayName)) + modifierCandidates
     }
 
-    public init(rule: Rule, path: String, line: Int, column: Int, message: String, candidates: [String], tokenMatches: [TokenMatch] = []) {
+    public init(rule: Rule, path: String, line: Int, column: Int, message: String, candidates: [String],
+                tokenMatches: [TokenMatch] = [], modifierCandidates: [String] = []) {
         self.rule = rule
         self.severity = .warning
         self.path = path
@@ -71,6 +74,7 @@ public struct Finding: Codable, Sendable, Identifiable, Equatable {
         self.message = message
         self.candidates = candidates
         self.tokenMatches = tokenMatches
+        self.modifierCandidates = modifierCandidates
     }
 
     public var id: String { "\(path):\(line):\(column):\(rule.rawValue)" }

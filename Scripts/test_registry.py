@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 from generate_registry import inventory
+from swiftui_extensions import extension_members
 from resolve_token_values import raw_constants, raw_inventory, resolve_theme, theme_getters, token_values
 
 
@@ -33,12 +34,77 @@ class RegistryTests(unittest.TestCase):
             write("Tokens/SemanticTokens/Sources/Values/SpaceSemanticTokens.swift",
                   "public protocol SpaceSemanticTokens {\n    var fixedMedium: SpaceSemanticToken { get }\n}")
             catalog = inventory(root, "1.2.3", "a" * 40)
+            self.assertEqual(catalog["schemaVersion"], 4)
+            self.assertEqual(catalog["extensionMembers"], [])
             self.assertEqual([x["name"] for x in catalog["components"]], ["OUDSButton"])
             self.assertEqual(catalog["themes"][0]["name"], "OrangeTheme")
             self.assertEqual(catalog["rawTokenTypes"], ["ColorRawTokens"])
             self.assertEqual(catalog["tokens"][0]["name"], "fixedMedium")
             self.assertEqual(catalog["tokens"][0]["category"], "spaces")
             self.assertEqual(json.loads(json.dumps(catalog)), catalog)
+
+    def test_extension_inventory_keeps_public_overloads_and_types(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "OUDS/Core/Components/Sources/Extensions.swift"
+            path.parent.mkdir(parents=True)
+            path.write_text("""
+extension View {
+    // public func fake() -> some View { self }
+    /* nested /* comment */
+    public func alsoFake() -> some View { self }
+    */
+    func internalOnly() -> some View { self }
+    private func hidden() -> some View { self }
+    public func background(_ color: MultipleColorSemanticToken) -> some View { self }
+    @available(iOS 15, *)
+    public func background(
+        _ color: MultipleColorSemanticToken, in shape: some Shape,
+        fillStyle: FillStyle = FillStyle()) -> some View
+    {
+        let example = "public func falsePositive() {"
+        return self
+    }
+    public static func helper() -> Bool { true }
+}
+public extension SwiftUI.Shape {
+    func fill(_ color: MultipleColorSemanticToken, style: FillStyle = FillStyle()) -> some View { self }
+    private func hidden() -> some View { self }
+    func withClosure(@Builder content: () -> [Item] = { [] }) -> some View { self }
+}
+private extension View {
+    func privateExtension() -> some View { self }
+}
+extension Unrelated {
+    public func notSwiftUI() {}
+}
+extension Color {
+    public init?(hexadecimalCode: String) { return nil }
+    public var rgba: RGBA? { nil }
+}
+""", encoding="utf-8")
+            private = path.parent / "Internal" / "Hidden.swift"
+            private.parent.mkdir()
+            private.write_text("extension View {\n public func misleading() {}\n}", encoding="utf-8")
+            catalog = extension_members(root)
+            self.assertEqual(len(catalog), 7)
+            self.assertEqual(catalog, extension_members(root))
+            names = [entry["name"] for entry in catalog]
+            self.assertEqual(names.count("background"), 2)
+            background = next(x for x in catalog if x["name"] == "background" and len(x["parameters"]) == 3)
+            self.assertEqual(background["extendedType"], "View")
+            self.assertEqual(background["tokenTypes"], ["MultipleColorSemanticToken"])
+            self.assertEqual(background["parameters"], [
+                {"label": "_", "type": "MultipleColorSemanticToken", "hasDefault": False},
+                {"label": "in", "type": "some Shape", "hasDefault": False},
+                {"label": "fillStyle", "type": "FillStyle", "hasDefault": True}])
+            self.assertEqual(background["sourcePath"], path.relative_to(root).as_posix())
+            self.assertTrue(next(x for x in catalog if x["name"] == "helper")["isStatic"])
+            self.assertEqual(next(x for x in catalog if x["name"] == "init")["kind"], "initializer")
+            self.assertEqual(next(x for x in catalog if x["name"] == "rgba")["kind"], "property")
+            closure = next(x for x in catalog if x["name"] == "withClosure")
+            self.assertEqual(closure["parameters"], [{"label": "content", "type": "() -> [Item]", "hasDefault": True}])
+            self.assertIn("= { [] }", closure["signature"])
 
     def test_resolves_actual_getters_and_variants_not_comments(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -46,7 +46,7 @@ public struct ProjectScanner: Sendable {
         findings.sort {
             ($0.path, $0.line, $0.column, $0.rule.rawValue) < ($1.path, $1.line, $1.column, $1.rule.rawValue)
         }
-        return Report(schemaVersion: 2, registryVersion: registry.oudsVersion,
+        return Report(schemaVersion: 3, registryVersion: registry.oudsVersion,
                       detectedOUDSVersions: versions, versionStatus: status,
                       filesScanned: paths.count, findings: findings,
                       referenceTheme: referenceTheme, detectedOUDSThemes: evidence.names.sorted())

@@ -24,6 +24,27 @@ or accessibility certification.
 | native_link | `Link`, `NavigationLink` | OUDSLink, OUDSNavigationLink |
 | native_progress | `ProgressView(...)` | OUDSLinearProgressIndicator, OUDSCircularProgressIndicator |
 
+In addition to token and component candidates, compatible projects receive
+verified OUDS extension signatures when the native call has an applicable
+syntax-level mapping. Color modifiers include `foregroundStyle`,
+`foregroundColor`, `background` (including its shape overload), `tint`,
+`accentColor` and `Shape.fill`. The analyzer also considers `View.shadow`,
+`View.font` (including a matching named typography helper), and `View.border`.
+The native border and OUDS border signatures differ: the latter also requires
+style and radius. Shape-style drop and inner shadows are not equivalent to the
+OUDS view elevation modifier. The `View.padding` overload accepts an adaptive
+`MultipleSpaceSemanticToken`; it is not suggested alongside scalar fixed
+spacing matches.
+
+Modifier signatures and value-ranked tokens are separate review evidence
+(`modifierCandidates` and `tokenMatches` in JSON report schema 3). A verified
+signature can be suggested without a resolved stock theme; token ranking still
+requires a unique supported theme. Overload labels, receiver family and token
+parameter types are checked against the selected registry. Unsupported call
+shapes (such as multi-style foregrounds and alignment-based backgrounds) are not
+presented as drop-in OUDS equivalents. This is syntax-based advisory guidance,
+not compiler overload resolution or a source rewrite.
+
 These mappings were checked against OUDS 4.0.0 public declarations, not against
 every overloaded initializer or usage context. A component name is a review
 candidate, not a drop-in replacement. Native controls may be appropriate.
