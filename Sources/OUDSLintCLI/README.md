@@ -59,6 +59,55 @@ To export a report for CI or automation, optionally add `--format json`:
 ./ouds-lint scan /path/to/your/project --format json > report.json
 ```
 
+## 🔎 How it works
+
+Lint and the two SwiftPM plugins use the shared
+[`OUDSDevToolsCore`](../OUDSDevToolsCore/) analysis engine. The pipeline is
+entirely local:
+
+1. Recursively collect Swift files, respecting directory exclusions.
+2. Discover the OUDS release from `Package.resolved` or project configuration,
+   and identify a supported reference theme when possible.
+3. Parse source with [SwiftParser and SwiftSyntax](https://github.com/swiftlang/swift-syntax/tree/600.0.1)
+   into a source-accurate syntax tree (a concrete syntax tree, or CST).
+4. Walk nodes such as function calls, member accesses and numeric literals with
+   a `SyntaxVisitor`. For example, `Text("Hello").padding(16)` contains a
+   call to `padding` with an integer literal, which can trigger a spacing rule.
+5. Check the versioned registry for OUDS component, token and modifier
+   candidates. Compare known token values in the reference theme, then render
+   advisory findings as text, Xcode diagnostics or JSON.
+
+A compiler abstract syntax tree (AST) can also carry resolved type information.
+Lint does not request that compiler representation, resolve the actual overload
+at every call site, or build a compiler symbol graph. A source tree alone cannot
+prove that every method named `padding` is SwiftUI's. See the
+[syntax-tree example and compiler terminology](../../Documentation/Architecture.md#syntax-trees-and-compiler-information).
+
+### The registry and the JSON report
+
+The shared [registry-4.0.0.json](../OUDSDevToolsCore/Resources/registry-4.0.0.json)
+is a **static input** bundled with Lint. Schema 4 inventories 64 components,
+5 themes, 726 raw-token declarations, 1,239 semantic-token declarations and 89
+public SwiftUI extension members, with known default token values and upstream
+source paths. It is not a complete compiler symbol graph or an analysis of
+your project.
+
+```sh
+./ouds-lint registry
+```
+
+This command displays catalog counts; it does not regenerate the file. The
+registry is generated at maintenance time from the tagged OUDS iOS sources
+using [`Scripts/generate_registry.py`](../../Scripts/generate_registry.py).
+See [how to regenerate and verify the registry](../../Documentation/Registry.md#regenerate-maintainer-only).
+
+By contrast, `--format json` produces a **new output report** (schema 3) for
+the scanned project. It includes the detected OUDS version, compatibility,
+reference theme, source locations, stable rule IDs, token matches and
+modifier candidates. Findings remain advisory even when no compatible
+catalog or reference theme can be established. For a different supported
+catalog, Lint accepts a generated file through `--registry FILE`.
+
 ## 🌐 Languages
 
 Human-readable output (help, messages, errors and findings) supports English and

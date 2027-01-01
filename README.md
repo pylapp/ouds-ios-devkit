@@ -37,6 +37,22 @@
 The three tools are independent and share a local analysis engine and OUDS 4.0.0
 registry. All rules are active; findings are non-blocking review suggestions.
 
+## 🔎 How the tools work
+
+All three clients share **SwiftSyntax/SwiftParser** in the local analysis
+engine. It walks source-accurate Swift syntax trees to recognize relevant
+calls and literals, rather than relying on a compiler type-checked AST or
+symbol graph. The versioned
+[`registry-4.0.0.json`](Sources/OUDSDevToolsCore/Resources/registry-4.0.0.json)
+supplies known OUDS APIs, token values and modifier overloads for advisory
+recommendations.
+
+The registry is generated from the exact upstream OUDS iOS release at
+maintenance time, and bundled with the tools. Lint and Inspector produce
+separate per-project JSON reports; Assist produces editor line selections.
+See the [analysis architecture](Documentation/Architecture.md#syntax-trees-and-compiler-information)
+and [registry generation procedure](Documentation/Registry.md#regenerate-maintainer-only).
+
 ## 🚀 Quick start
 
 With OUDS DevTools 4.0.0, add this dependency to your Swift package:

@@ -103,6 +103,63 @@ semantic token.
 The initial catalog targets one exact OUDS release. Unsupported or unclear
 project versions must be disclosed, never silently treated as compatible.
 
+## Syntax trees and compiler information
+
+All three tools use SwiftSyntax and SwiftParser 600.0.1, pinned in
+[`Package.swift`](../Package.swift). The
+[`Analyzer`](../Sources/OUDSDevToolsCore/Domain/Analyzer.swift) parses each
+Swift source snapshot with `Parser.parse(source:)`, walks it with
+`SyntaxVisitor` subclasses and uses `SourceLocationConverter` to locate
+findings in the original text. This is **static, syntax-based analysis**.
+
+Consider a Swift file importing SwiftUI with this expression:
+
+```swift
+Text("Hello").padding(16)
+```
+
+The following diagram simplifies its source-accurate syntax tree (omitting
+punctuation, trivia and other intermediate nodes):
+
+```mermaid
+flowchart TD
+    Call["FunctionCallExprSyntax (outer call)"]
+    Call --> Member["MemberAccessExprSyntax (called expression)"]
+    Member --> Base["FunctionCallExprSyntax: Text(...)"]
+    Member --> Name["Declaration name: padding"]
+    Call --> Args["LabeledExprListSyntax (arguments)"]
+    Args --> Arg["LabeledExprSyntax"]
+    Arg --> Literal["IntegerLiteralExprSyntax: 16"]
+```
+
+The visitor identifies a candidate call to a known modifier and reads the
+integer literal. It can emit the `hardcoded_spacing` finding and, for a
+compatible registry and known reference theme, rank semantically eligible
+spacing tokens. It does not know from syntax alone whether the receiver
+really conforms to SwiftUI's `View` or whether another declaration shadows
+the modifier.
+
+| Concept | Meaning | DevTools today |
+| --- | --- | --- |
+| CST (Concrete Syntax Tree) | Hierarchical representation of source structure retaining tokens and trivia, including comments and whitespace. | Yes: source-accurate SwiftSyntax tree. |
+| AST (Abstract Syntax Tree) | More abstract representation of program constructs; the compiler's type-checked AST can carry semantic information. | No direct inspection of the compiler's type-checked AST. |
+| Type and symbol resolution | Determine the actual types, referenced declarations and overloads selected by the compiler. | No compiler resolution; use conservative syntactic patterns and curated registry mappings. |
+| Symbol graph | Compiler-extracted API symbols and relationships between declarations, e.g. members, conformances and extensions. | Not used; the JSON registry is a source-derived inventory, not a symbol graph. |
+| Call/dependency graph and data-flow analysis | Represent call or dependency relationships and follow how values propagate through code. | Not implemented; no whole-program analysis. |
+
+Swift's symbol graph extraction tools (such as
+`swift-symbolgraph-extract`) could help enrich a future API inventory; they
+would not by themselves resolve every call site or evaluate token getters.
+Semantic tooling and compiler indexes could reduce false positives in future
+versions, but would introduce additional build or indexing requirements.
+The current tools need neither a compiled user project nor a compiler
+index; Assist deliberately works with only the active unsaved buffer.
+
+The [registry generator](Registry.md) is a separate maintenance-time Python
+tool. It reads tagged upstream source declarations and supported token
+expressions, not the consuming project's syntax tree. The generated registry
+is bundled into the shared core; scan reports are produced locally at runtime.
+
 ## Inspector UI
 
 The root view injects `OrangeTheme` via `OUDSThemeableView`. Buttons, headings,
