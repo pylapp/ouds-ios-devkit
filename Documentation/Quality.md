@@ -57,7 +57,7 @@ workflow; a failure in one does not prevent the others from reporting results.
 
 | Workflow | Scope |
 | --- | --- |
-| [Tests](../.github/workflows/tests.yml) | Swift and Python unit tests (including packaging logic), CLI/plugin integration, standalone app builds and registry reproducibility. |
+| [Tests](../.github/workflows/tests.yml) | Swift and Python unit tests (including packaging logic), CLI executable and plugin integration, actual analyzer-to-editor selection tests, standalone app builds and registry reproducibility. |
 | [Build](../.github/workflows/build.yml) | Compile the three independent tools in Release configuration for Apple silicon and Intel without producing distribution artifacts. |
 | [Lint](../.github/workflows/lint.yml) | SwiftLint, source headers and Fastfile syntax. |
 | [Format](../.github/workflows/format.yml) | Read-only SwiftFormat check and Git hook tests. |
@@ -67,6 +67,13 @@ workflow; a failure in one does not prevent the others from reporting results.
 
 The [documentation screenshots workflow](../.github/workflows/documentation-screenshots.yml)
 is separate from the quality checks and remains available on demand.
+It builds and launches the two application windows on a macOS runner. The
+Inspector UI exercises the real project scan, search/rule filters and complete
+JSON report export using the fixture package. For Assist, the host renders
+its instructions and CI attempts PlugInKit registration of the embedded
+extension. Registration is not proof of Xcode activation: enabling the
+extension and invoking the editor command in an interactive Xcode session
+still require a manual acceptance test.
 Distribution packaging, signing and notarization are performed locally using
 the [Fastlane packaging lanes](macOS.md#distribution), not by CI.
 

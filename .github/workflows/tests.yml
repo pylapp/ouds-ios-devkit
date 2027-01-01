@@ -42,6 +42,10 @@ jobs:
         run: |
           swift run ouds-lint scan Tests/Fixtures/AppleProject --format json > report.json
           python3 -c 'import json; d=json.load(open("report.json")); assert d["versionStatus"]=="compatible"; assert {x["rule"] for x in d["findings"]}=={"native_button","hardcoded_spacing","hardcoded_color","hardcoded_opacity"}; assert all(x["severity"]=="warning" for x in d["findings"]); assert d["schemaVersion"]==3; assert any(any(m.startswith("View.foregroundStyle(") for m in x["modifierCandidates"]) for x in d["findings"])'
+      - name: Exercise the built Lint executable end to end
+        run: |
+          swift build --product ouds-lint
+          python3 Scripts/smoke_lint.py "$(swift build --show-bin-path)/ouds-lint"
       - name: Validate command plugin in consuming package
         shell: bash
         run: |

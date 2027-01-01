@@ -106,10 +106,62 @@ struct InspectorView: View {
                     return
                 }
             }
+            if let reportPath = ProcessInfo.processInfo.environment["OUDS_SCREENSHOT_REPORT"] {
+                verifyFixtureReview(exportPath: reportPath)
+            }
             await DocumentationScreenshot.capture()
         }
         #endif
     }
+
+    #if OUDS_DOCUMENTATION_SCREENSHOTS
+    /// Exercises the actual view model and filesystem adapter in the CI-only app.
+    private func verifyFixtureReview(exportPath: String) {
+        guard let report = model.report, report.versionStatus == .compatible, report.schemaVersion == 3,
+              report.findings.contains(where: {
+                  $0.rule == .color && $0.modifierCandidates.contains(where: { $0.hasPrefix("View.foregroundStyle(") })
+              }) else {
+            DocumentationScreenshot.fail("Inspector did not produce the expected compatible project review.")
+            return
+        }
+
+        model.ruleFilter = Rule.color.rawValue
+        model.query = "SampleView.swift"
+        guard !model.filteredFindings.isEmpty, model.filteredFindings.allSatisfy({ $0.rule == .color && $0.path.hasSuffix("SampleView.swift") }) else {
+            DocumentationScreenshot.fail("Inspector rule and search filters did not select the fixture color finding.")
+            return
+        }
+
+        model.query = "__no_matching_finding__"
+        guard model.filteredFindings.isEmpty else {
+            DocumentationScreenshot.fail("Inspector search did not hide nonmatching findings.")
+            return
+        }
+
+        let destination = URL(fileURLWithPath: exportPath)
+        model.export(to: destination)
+        do {
+            // Export must include the complete report, even while a filter hides every row.
+            let expected = try report.jsonData()
+            let actual = try Data(contentsOf: destination)
+            guard model.error == nil, actual == expected else {
+                DocumentationScreenshot.fail("Inspector export did not preserve the complete project review.")
+                return
+            }
+        } catch {
+            DocumentationScreenshot.fail(error.localizedDescription)
+            return
+        }
+
+        model.query = ""
+        model.ruleFilter = "all"
+        guard model.filteredFindings.count == report.warningCount else {
+            DocumentationScreenshot.fail("Inspector did not restore the complete finding list.")
+            return
+        }
+        print("Inspector: actual project scan, modifier candidates, filters and full JSON export passed.")
+    }
+    #endif
 
     private func summary(_ report: Report) -> some View {
         VStack(alignment: .leading, spacing: theme.spaces.rowGapSmall) {

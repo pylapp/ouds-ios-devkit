@@ -36,7 +36,7 @@ jobs:
             -scheme "${{ matrix.scheme }}" -configuration Debug -destination 'platform=macOS' \
             -derivedDataPath ".build/Documentation" CODE_SIGNING_ALLOWED=NO \
             'SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG OUDS_DOCUMENTATION_SCREENSHOTS' build
-      - name: Capture the actual application content
+      - name: Launch and exercise the actual application content
         env:
           OUDS_SCREENSHOT_PATH: ${{ github.workspace }}/.build/screenshots/${{ matrix.image }}.png
           OUDS_SCREENSHOT_PROJECT: ${{ github.workspace }}/Tests/Fixtures/AppleProject
@@ -45,11 +45,41 @@ jobs:
           app=".build/Documentation/Build/Products/Debug/${{ matrix.scheme }}.app"
           # Local ad-hoc signature for this CI executable only; no signing secrets.
           codesign --force --deep --sign - "$app"
+          if [[ "${{ matrix.scheme }}" == OUDSInspector ]]; then
+            export OUDS_SCREENSHOT_REPORT="$PWD/.build/screenshots/inspector-report.json"
+          fi
           python3 -c 'import subprocess, sys; subprocess.run([sys.argv[1]], check=True, timeout=90)' "$app/Contents/MacOS/${{ matrix.scheme }}"
+          if [[ "${{ matrix.scheme }}" == OUDSInspector ]]; then
+            test -s "$OUDS_SCREENSHOT_REPORT"
+            python3 -c 'import json, sys; d=json.load(open(sys.argv[1])); assert d["versionStatus"]=="compatible"; assert d["schemaVersion"]==3; assert any(f["modifierCandidates"] for f in d["findings"])' "$OUDS_SCREENSHOT_REPORT"
+          fi
           test -s "$OUDS_SCREENSHOT_PATH"
           sips -g pixelWidth -g pixelHeight "$OUDS_SCREENSHOT_PATH"
+      - name: Attempt Xcode editor extension registration
+        if: matrix.scheme == 'OUDSAssist'
+        run: |
+          extension=".build/Documentation/Build/Products/Debug/OUDSAssist.app/Contents/PlugIns/OUDSEditorExtension.appex"
+          test -d "$extension"
+          # Registration on an ephemeral runner is not activation inside an interactive Xcode session.
+          if pluginkit -a "$PWD/$extension"; then
+            registered=$(pluginkit -m -A -D -i org.ouds.devtools.assist.editor || true)
+            printf '%s\n' "$registered"
+            if grep -Fq org.ouds.devtools.assist.editor <<< "$registered"; then
+              echo "Assist: PlugInKit recognizes the editor extension."
+            else
+              echo "::warning::PlugInKit registration could not be confirmed on this runner."
+            fi
+          else
+            echo "::warning::PlugInKit registration was unavailable on this runner."
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: documentation-${{ matrix.image }}
           path: .build/screenshots/${{ matrix.image }}.png
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: matrix.scheme == 'OUDSInspector'
+        with:
+          name: inspector-functional-report
+          path: .build/screenshots/inspector-report.json
           if-no-files-found: error
